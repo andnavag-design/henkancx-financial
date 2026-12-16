@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Dashboard Financiero · HenkanCX</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet" onerror="this.remove()"/>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet" onerror="this.remove()"/>
 <!-- React 18.3.1 UMD embebido: sin dependencia de CDN -->
 <script>
 /**
@@ -518,44 +518,47 @@ function SyncPanel(_ref2) {
     return _importar.apply(this, arguments);
   }
   return /*#__PURE__*/React.createElement("div", {
-    style: _objectSpread(_objectSpread({}, cs.card), {}, {
-      borderLeft: "3px solid ".concat(MAGENTA)
-    })
-  }, /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 14,
-      fontWeight: 600,
-      color: NAVY,
-      fontFamily: "Poppins,sans-serif",
-      marginBottom: 6
+      display: "flex",
+      alignItems: "center",
+      gap: 12,
+      flexWrap: "wrap",
+      padding: "0 0 14px",
+      marginBottom: 14,
+      borderBottom: "0.5px solid rgba(13,27,42,0.08)"
     }
-  }, "\uD83D\uDD04 Sincronizaci\xF3n con Google Sheets"), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 12,
       color: SLATE,
-      marginBottom: 12
+      flex: "1 1 260px",
+      minWidth: 0
     }
-  }, "Los datos viven en tu navegador. Exporta para respaldar en Sheets, o importa para restaurar desde Sheets."), /*#__PURE__*/React.createElement("div", {
+  }, "Los datos viven en tu navegador. Exporta para respaldar en Sheets o importa para restaurar."), /*#__PURE__*/React.createElement("div", {
     style: {
       display: "flex",
-      gap: 10,
+      gap: 8,
       flexWrap: "wrap"
     }
   }, /*#__PURE__*/React.createElement("button", {
     onClick: exportar,
     disabled: loading,
-    style: _objectSpread(_objectSpread({}, cs.btnP), {}, {
+    style: _objectSpread(_objectSpread({}, cs.btnS), {}, {
+      padding: "6px 12px",
+      fontSize: 12,
       opacity: loading ? 0.6 : 1,
       cursor: loading ? "not-allowed" : "pointer"
     })
-  }, loading ? "Procesando..." : "⬆️ Exportar a Sheets"), /*#__PURE__*/React.createElement("button", {
+  }, loading ? "Procesando..." : "Exportar a Sheets"), /*#__PURE__*/React.createElement("button", {
     onClick: importar,
     disabled: loading,
-    style: _objectSpread(_objectSpread({}, cs.btnS), {}, {
+    style: _objectSpread(_objectSpread({}, cs.btnX), {}, {
+      padding: "6px 12px",
+      fontSize: 12,
       opacity: loading ? 0.6 : 1,
       cursor: loading ? "not-allowed" : "pointer"
     })
-  }, loading ? "Procesando..." : "⬇️ Importar desde Sheets")), status && /*#__PURE__*/React.createElement(Toast, {
+  }, loading ? "Procesando..." : "Importar desde Sheets")), status && /*#__PURE__*/React.createElement(Toast, {
     msg: status.msg,
     color: status.color,
     onDone: function onDone() {
@@ -568,10 +571,17 @@ var NAVY = "#0D1B2A",
   MAGENTA = "#CB6CE6",
   PURPLE = "#833AE0",
   CLOUD = "#F5F6F8",
-  SLATE = "#4A4E69";
-var GREEN = "#1A9E6E",
-  AMBER = "#C47F1A",
-  RED = "#C0392B";
+  SLATE = "#6B7088";
+var INK = "#1F344F";
+var LINE = "rgba(13,27,42,0.08)";
+var MONO = "'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace";
+var DISPLAY = "Poppins,sans-serif";
+var GREEN = "#147954",
+  AMBER = "#96620B",
+  RED = "#B3272C";
+var FILL_OK = "#1FB07A",
+  FILL_WARN = "#F2A93B",
+  FILL_BAD = "#E5484D";
 var SOCIOS = [{
   id: "andrea",
   nombre: "Andrea",
@@ -592,6 +602,31 @@ var DIST = {
 };
 var ROLES_COSTO = ["Project Manager", "Dev Backend", "Dev Frontend", "QA / Testing", "Varios", "Otro"];
 var CATS_CORP = ["Nómina / Contratistas", "Infraestructura propia", "Marketing / Ventas", "Legal / Administrativo", "Herramientas SaaS", "Oficina", "Otro"];
+var ESTADOS_PROY = ["Propuesta", "En curso", "En pausa", "Por facturar", "Cerrado", "Cancelado"];
+var PROY_ACTIVOS = ["En curso", "En pausa", "Por facturar"];
+var PROY_ORDEN = ["En curso", "Por facturar", "En pausa", "Propuesta", "Cerrado", "Cancelado"];
+function estadoProy(p) {
+  var e = (p && p.estado) || "";
+  if (ESTADOS_PROY.indexOf(e) >= 0) return e;
+  if (e === "Completado" || e === "Inactivo") return "Cerrado";
+  if (e === "Pausado") return "En pausa";
+  return "En curso";
+}
+function proyEsActivo(p) { return PROY_ACTIVOS.indexOf(estadoProy(p)) >= 0; }
+function proyCuenta(p) {
+  var e = estadoProy(p);
+  return e !== "Propuesta" && e !== "Cancelado";
+}
+function diasDesde(f) {
+  if (!f) return null;
+  var d = Math.floor((Date.now() - new Date(String(f) + "T00:00:00").getTime()) / 86400000);
+  return isNaN(d) ? null : d;
+}
+function sugerenciaCierre(p) {
+  if (estadoProy(p) !== "En curso") return null;
+  var d = diasDesde(p.fechaFin);
+  return d !== null && d >= 15 ? d : null;
+}
 var METODOS = ["ACH", "Cheque", "Transferencia", "Efectivo", "Tarjeta"];
 var ESTADOS_GASTO = ["Pagado", "Pendiente", "Mora", "Cancelado"];
 var RECURRENCIAS_GASTO = ["\xDAnico", "Mensual", "Bimensual", "Trimestral", "Cuatrimestral", "Semestral", "Anual"];
@@ -800,6 +835,9 @@ function migrate(d) {
   if (!d.recurrentes.base) d.recurrentes.base = [];
   if (!d.recurrentes.porCliente) d.recurrentes.porCliente = [];
   if (!d.productos) d.productos = [];
+  (d.proyectos || []).forEach(function (p) {
+    if (p) p.estado = estadoProy(p);
+  });
   if (!d.gastos) d.gastos = [];
   d.gastos = d.gastos.map(function (g) {
     if (!g) return g;
@@ -868,26 +906,33 @@ var NAV = [{
 var cs = {
   card: {
     background: "#fff",
-    border: "0.5px solid rgba(13,27,42,0.1)",
+    border: "0.5px solid " + LINE,
     borderRadius: 12,
     padding: "1rem 1.25rem",
     marginBottom: 12,
-    boxShadow: "0 2px 8px rgba(0,0,0,.04)"
+    boxShadow: "0 4px 8px rgba(0,0,0,.06)"
+  },
+  num: {
+    fontFamily: MONO,
+    fontWeight: 500,
+    letterSpacing: "-0.01em"
   },
   inp: {
     width: "100%",
     boxSizing: "border-box",
     fontFamily: "Inter,sans-serif",
     fontSize: 13,
-    padding: "6px 8px",
-    border: "0.5px solid #ccc",
-    borderRadius: 6
+    padding: "7px 10px",
+    border: "0.5px solid rgba(13,27,42,0.12)",
+    borderRadius: 8,
+    color: INK,
+    background: "#fff"
   },
   btnP: {
     padding: "7px 16px",
     fontSize: 13,
     cursor: "pointer",
-    background: MAGENTA,
+    background: PURPLE,
     color: "#fff",
     border: "none",
     borderRadius: 8,
@@ -898,41 +943,44 @@ var cs = {
     padding: "6px 14px",
     fontSize: 13,
     cursor: "pointer",
-    background: "transparent",
-    border: "0.5px solid ".concat(SLATE),
+    background: "#fff",
+    border: "0.5px solid rgba(131,58,224,0.30)",
     borderRadius: 8,
-    color: SLATE,
+    color: "#6B25C2",
+    fontWeight: 500,
     fontFamily: "Inter,sans-serif"
   },
   btnX: {
     padding: "3px 9px",
     fontSize: 11,
     cursor: "pointer",
-    background: "transparent",
-    border: "0.5px solid rgba(74,78,105,0.35)",
+    background: "#fff",
+    border: "0.5px solid rgba(13,27,42,0.14)",
     borderRadius: 6,
     color: SLATE
   },
   th: {
-    padding: "8px 10px",
+    padding: "10px 10px",
     fontSize: 11,
     color: SLATE,
-    fontWeight: 500,
+    fontWeight: 600,
+    letterSpacing: "0.06em",
+    textTransform: "uppercase",
     textAlign: "left",
-    borderBottom: "1px solid ".concat(CLOUD),
-    background: CLOUD
+    borderBottom: "0.5px solid rgba(13,27,42,0.12)",
+    background: "transparent"
   },
   td: {
-    padding: "8px 10px",
+    padding: "11px 10px",
     fontSize: 13,
-    borderBottom: "0.5px solid ".concat(CLOUD),
-    color: NAVY,
+    borderBottom: "0.5px solid rgba(13,27,42,0.06)",
+    color: INK,
     verticalAlign: "middle"
   },
   lbl: {
-    fontSize: 11,
+    fontSize: 12,
     color: SLATE,
-    marginBottom: 3,
+    marginBottom: 4,
     display: "block"
   }
 };
@@ -943,8 +991,8 @@ function SecTitle(_refST) {
   },
     React.createElement("span", {
       style: {
-        fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase",
-        color: NAVY, fontFamily: "Poppins,sans-serif"
+        fontSize: 12, fontWeight: 600, letterSpacing: "0.09em", textTransform: "uppercase",
+        color: PURPLE, fontFamily: "Inter,sans-serif"
       }
     }, t),
     sb && React.createElement("span", { style: { fontSize: 11, color: SLATE } }, sb)
@@ -957,31 +1005,33 @@ function Metric(_ref3) {
     sub = _ref3.sub;
   return /*#__PURE__*/React.createElement("div", {
     style: {
-      background: CLOUD,
-      borderRadius: 10,
-      padding: "12px 16px",
+      background: "#fff",
+      border: "0.5px solid " + LINE,
+      borderRadius: 12,
+      padding: "14px 18px",
       flex: 1,
-      minWidth: 110,
-      borderLeft: "3px solid ".concat(color || MAGENTA)
+      minWidth: 132
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 11,
+      fontSize: 12,
       color: SLATE,
-      marginBottom: 4
+      marginBottom: 6
     }
   }, label), /*#__PURE__*/React.createElement("div", {
     style: {
-      fontSize: 18,
-      fontWeight: 700,
-      color: color || NAVY,
-      fontFamily: "Poppins,sans-serif"
+      fontFamily: MONO,
+      fontWeight: 500,
+      fontSize: 22,
+      letterSpacing: "-0.01em",
+      color: color || NAVY
     }
   }, val), sub && /*#__PURE__*/React.createElement("div", {
     style: {
       fontSize: 11,
       color: SLATE,
-      marginTop: 2
+      marginTop: 5,
+      lineHeight: 1.45
     }
   }, sub));
 }
@@ -1004,6 +1054,11 @@ function Badge(_ref4) {
     "Solicitado": [AMBER + "22", AMBER],
     "Ejecutado": [GREEN + "22", GREEN],
     "Prospecto": [PURPLE + "22", PURPLE],
+    "Propuesta": [PURPLE + "22", PURPLE],
+    "En curso": [GREEN + "22", GREEN],
+    "En pausa": [AMBER + "22", AMBER],
+    "Por facturar": [NAVY + "18", NAVY],
+    "Cerrado": [SLATE + "22", SLATE],
     "Pagada": [GREEN + "22", GREEN]
   };
   var _ref5 = m[estado] || [SLATE + "22", SLATE],
@@ -1013,11 +1068,11 @@ function Badge(_ref4) {
   return /*#__PURE__*/React.createElement("span", {
     style: {
       fontSize: 11,
-      padding: "2px 8px",
-      borderRadius: 20,
+      padding: "3px 10px",
+      borderRadius: 999,
       background: bg,
       color: col,
-      fontWeight: 500,
+      fontWeight: 600,
       whiteSpace: "nowrap"
     }
   }, estado);
@@ -1440,11 +1495,13 @@ function ProyectoForm(_ref14) {
     label: "Estado"
   }, /*#__PURE__*/React.createElement("select", {
     style: cs.inp,
-    value: form.estado || "Activo",
+    value: ESTADOS_PROY.indexOf(form.estado) >= 0 ? form.estado : "En curso",
     onChange: function onChange(e) {
       return set("estado", e.target.value);
     }
-  }, /*#__PURE__*/React.createElement("option", null, "Activo"), /*#__PURE__*/React.createElement("option", null, "Completado"), /*#__PURE__*/React.createElement("option", null, "Pausado")))), /*#__PURE__*/React.createElement(Row, null, /*#__PURE__*/React.createElement(Fld, {
+  }, ESTADOS_PROY.map(function (es) {
+    return /*#__PURE__*/React.createElement("option", { key: es }, es);
+  })))), /*#__PURE__*/React.createElement(Row, null, /*#__PURE__*/React.createElement(Fld, {
     label: "Fecha inicio"
   }, /*#__PURE__*/React.createElement("input", {
     type: "date",
@@ -2681,8 +2738,9 @@ function SubPresupuesto(_ref27) {
     }
   }, "Presupuesto total estimado: ", /*#__PURE__*/React.createElement("strong", {
     style: {
-      color: NAVY
-    }
+      color: NAVY,
+    fontFamily: MONO
+  }
   }, fmt(total))), /*#__PURE__*/React.createElement(InlineList, {
     items: items,
     cols: ["Recurso", "Rol", "Dedicación", "Costo/mes", "Meses", "Total estimado"],
@@ -2761,15 +2819,19 @@ function SubPresupuesto(_ref27) {
         style: cs.td
       }, x.dedicacion, "%"), /*#__PURE__*/React.createElement("td", {
         key: "cm",
-        style: cs.td
+        style: _objectSpread(_objectSpread({}, cs.td), {}, {
+        fontFamily: MONO,
+        fontFamily: MONO
+      })
       }, fmt(x.costoMensual)), /*#__PURE__*/React.createElement("td", {
         key: "m",
         style: cs.td
       }, x.meses), /*#__PURE__*/React.createElement("td", {
         key: "tot",
         style: _objectSpread(_objectSpread({}, cs.td), {}, {
-          fontWeight: 600
-        })
+          fontWeight: 600,
+        fontFamily: MONO
+      })
       }, fmt(calcCosto(x)))];
     }
   }));
@@ -2840,8 +2902,9 @@ function SubPagos(_ref28) {
     style: {
       fontSize: 16,
       fontWeight: 700,
-      color: GREEN
-    }
+      color: GREEN,
+    fontFamily: MONO
+  }
   }, fmt(totalPagado))), /*#__PURE__*/React.createElement("div", {
     style: {
       background: CLOUD,
@@ -2858,8 +2921,9 @@ function SubPagos(_ref28) {
     style: {
       fontSize: 16,
       fontWeight: 700,
-      color: AMBER
-    }
+      color: AMBER,
+    fontFamily: MONO
+  }
   }, fmt(totalPend))), presTotal > 0 && /*#__PURE__*/React.createElement("div", {
     style: {
       background: CLOUD,
@@ -2876,8 +2940,9 @@ function SubPagos(_ref28) {
     style: {
       fontSize: 16,
       fontWeight: 700,
-      color: diff >= 0 ? GREEN : RED
-    }
+      color: diff >= 0 ? GREEN : RED,
+    fontFamily: MONO
+  }
   }, fmt(Math.abs(diff))))), /*#__PURE__*/React.createElement(InlineList, {
     items: items,
     cols: ["Ítem presupuesto", "Concepto", "Proveedor", "Monto", "Fecha", "Quién pagó", "Método", "Referencia", "Estado"],
@@ -2959,8 +3024,9 @@ function SubPagos(_ref28) {
         key: "m",
         style: _objectSpread(_objectSpread({}, cs.td), {}, {
           fontWeight: 600,
-          color: RED
-        })
+          color: RED,
+        fontFamily: MONO
+      })
       }, fmt(g.monto)), /*#__PURE__*/React.createElement("td", {
         key: "f",
         style: cs.td
@@ -3129,21 +3195,39 @@ function calcP(p) {
   var costos = (p.costos || []).reduce(function (s, x) {
     return s + calcCosto(x);
   }, 0);
-  var pagos = (p.gastos || []).reduce(function (s, g) {
-    return s + (g.monto || 0);
-  }, 0);
+  var pagos = 0, pagados = 0, porPagar = 0;
+  (p.gastos || []).forEach(function (g) {
+    var m = (g && g.monto) || 0;
+    pagos += m;
+    if (g && (g.estado === "Pendiente" || g.estado === "Mora")) porPagar += m;
+    else pagados += m;
+  });
   var contrato = p.valorContrato || 0;
   var rent = costos > 0 ? ((contrato - costos) / costos * 100).toFixed(1) : "0.0";
   return {
     costos: costos,
     pagos: pagos,
+    pagados: pagados,
+    porPagar: porPagar,
     contrato: contrato,
-    rent: rent
+    rent: rent,
+    ganancia: contrato - costos
   };
 }
 function ModProyectos(_ref32) {
   var data = _ref32.data,
     setData = _ref32.setData;
+  var elP = React.createElement;
+  var _fep = useState("activos"), fEstProy = _fep[0], setFEstProy = _fep[1];
+  function cambiarEstadoProy(id, nuevo) {
+    setData(function (d) {
+      return _objectSpread(_objectSpread({}, d), {}, {
+        proyectos: (d.proyectos || []).map(function (x) {
+          return x.id === id ? _objectSpread(_objectSpread({}, x), {}, { estado: nuevo }) : x;
+        })
+      });
+    });
+  }
   var _useState27 = useState(false),
     _useState28 = _slicedToArray(_useState27, 2),
     modal = _useState28[0],
@@ -3253,88 +3337,79 @@ function ModProyectos(_ref32) {
     }).reduce(function (s, f) {
       return s + (f.monto || 0);
     }, 0);
-    return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "flex",
-        alignItems: "center",
-        gap: 8,
-        marginBottom: "1rem"
-      }
-    }, /*#__PURE__*/React.createElement("button", {
-      onClick: function onClick() {
-        return setSelId(null);
+    var elDp = React.createElement;
+    var ganDp = cc.contrato - cc.costos;
+    var sinFactDp = Math.max(0, cc.contrato - cobrado - porCobrar);
+    var ganColor = ganDp >= 0 ? GREEN : RED;
+    return elDp("div", null,
+
+      elDp("div", { style: { display: "flex", alignItems: "center", gap: 10, marginBottom: 16, flexWrap: "wrap" } },
+        elDp("button", { onClick: function () { setSelId(null); }, style: cs.btnS }, "\u2190 Proyectos"),
+        elDp("h2", { style: { margin: 0, flex: "1 1 auto", fontSize: 22, fontWeight: 600, color: NAVY, fontFamily: DISPLAY } }, sel.nombre),
+        elDp(Badge, { estado: estadoProy(sel) }),
+        elDp("button", { onClick: function () { setPf(_objectSpread({}, sel)); setModal(true); }, style: cs.btnX }, "Editar")
+      ),
+
+      elDp("div", {
+        style: {
+          background: "#fff", border: "0.5px solid " + LINE, borderRadius: 12,
+          boxShadow: "0 4px 8px rgba(0,0,0,.06)", padding: "26px 30px 22px", marginBottom: 20
+        }
       },
-      style: cs.btnS
-    }, "\u2190 Proyectos"), /*#__PURE__*/React.createElement("h2", {
-      style: {
-        margin: 0,
-        flex: 1,
-        fontSize: 16,
-        fontWeight: 700,
-        color: NAVY,
-        fontFamily: "Poppins,sans-serif"
-      }
-    }, sel.nombre), /*#__PURE__*/React.createElement("button", {
-      onClick: function onClick() {
-        setPf(_objectSpread({}, sel));
-        setModal(true);
-      },
-      style: cs.btnX
-    }, "Editar")), /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "flex",
-        gap: 8,
-        marginBottom: "1rem",
-        flexWrap: "wrap"
-      }
-    }, /*#__PURE__*/React.createElement(Metric, {
-      label: "Contrato",
-      val: fmt(cc.contrato),
-      color: NAVY
-    }), /*#__PURE__*/React.createElement(Metric, {
-      label: "Cobrado (facturas)",
-      val: fmt(cobrado),
-      color: GREEN
-    }), /*#__PURE__*/React.createElement(Metric, {
-      label: "Por cobrar",
-      val: fmt(porCobrar),
-      color: AMBER
-    }), /*#__PURE__*/React.createElement(Metric, {
-      label: "Presupuesto",
-      val: fmt(cc.costos),
-      color: RED
-    }), /*#__PURE__*/React.createElement(Metric, {
-      label: "Pendiente de facturar",
-      val: fmt(Math.max(0, cc.contrato - cobrado - porCobrar)),
-      color: cc.contrato - cobrado - porCobrar > 0.01 ? AMBER : GREEN,
-      sub: cc.contrato - cobrado - porCobrar > 0.01 ? "Contrato a\u00FAn sin factura" : "Contrato facturado al 100%"
-    }), /*#__PURE__*/React.createElement(Metric, {
-      label: "Ganancia est.",
-      val: fmt(cc.contrato - cc.costos),
-      color: cc.contrato - cc.costos >= 0 ? GREEN : RED,
-      sub: "Contrato \u2212 presupuesto"
-    }), /*#__PURE__*/React.createElement(Metric, {
-      label: "Ganancia en caja",
-      val: fmt(cobrado - cc.pagos),
-      color: cobrado - cc.pagos >= 0 ? GREEN : RED,
-      sub: "Cobrado \u2212 pagado"
-    }), /*#__PURE__*/React.createElement(Metric, {
-      label: "Rentabilidad",
-      val: fmtPct(cc.rent),
-      color: parseFloat(cc.rent) >= 0 ? GREEN : RED,
-      sub: "Ganancia / presupuesto"
-    })), /*#__PURE__*/React.createElement(Tabs, {
-      tabs: TABS,
-      active: subTab,
-      onChange: setSubTab
-    }), subTab === "resumen" && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
+        elDp("div", {
+          style: { fontSize: 12, fontWeight: 600, letterSpacing: "0.09em", textTransform: "uppercase", color: PURPLE, marginBottom: 12 }
+        }, "Resultado del proyecto"),
+        elDp("div", { style: { display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" } },
+          elDp("div", {
+            style: { fontFamily: MONO, fontWeight: 500, fontSize: 48, lineHeight: 1.05, letterSpacing: "-0.02em", color: ganColor }
+          }, (ganDp >= 0 ? "" : "\u2212") + fmt(Math.abs(ganDp))),
+          elDp("span", {
+            style: { fontSize: 12, fontWeight: 600, padding: "6px 14px", borderRadius: 999, background: ganColor + "16", color: ganColor }
+          }, fmtPct(cc.rent) + " sobre costo")
+        ),
+        elDp("div", { style: { fontSize: 15, lineHeight: 1.6, color: INK, marginTop: 12, maxWidth: 760 } },
+          "Contrato de " + fmt(cc.contrato) + " contra un presupuesto de " + fmt(cc.costos) + "." +
+          (cc.porPagar > 0.01 ? " Faltan " + fmt(cc.porPagar) + " por pagar a proveedores." : "") +
+          (sinFactDp > 0.01 ? " Quedan " + fmt(sinFactDp) + " de contrato sin facturar." : "")
+        )
+      ),
+
+      elDp(SecTitle, { t: "Contrato y cobro", s: clienteNombre }),
+      elDp("div", { style: { display: "flex", gap: 8, marginBottom: 20, flexWrap: "wrap" } },
+        elDp(Metric, { label: "Contrato", val: fmt(cc.contrato), color: NAVY, sub: "Valor acordado" }),
+        elDp(Metric, { label: "Cobrado", val: fmt(cobrado), color: GREEN, sub: "Facturas pagadas" }),
+        elDp(Metric, { label: "Por cobrar", val: fmt(porCobrar), color: porCobrar > 0.01 ? AMBER : SLATE, sub: "Facturas emitidas" }),
+        elDp(Metric, {
+          label: "Sin facturar", val: fmt(sinFactDp),
+          color: sinFactDp > 0.01 ? AMBER : GREEN,
+          sub: sinFactDp > 0.01 ? "Contrato a\u00FAn sin factura" : "Facturado al 100 %"
+        })
+      ),
+
+      elDp(SecTitle, { t: "Costos y caja", s: "Criterio de caja" }),
+      elDp("div", { style: { display: "flex", gap: 8, marginBottom: 20, flexWrap: "wrap" } },
+        elDp(Metric, { label: "Presupuesto", val: fmt(cc.costos), color: NAVY, sub: "Costo estimado" }),
+        elDp(Metric, { label: "Pagado", val: fmt(cc.pagados), color: cc.pagados > 0.01 ? RED : SLATE, sub: "Ya sali\u00F3 de caja" }),
+        elDp(Metric, {
+          label: "Por pagar", val: fmt(cc.porPagar),
+          color: cc.porPagar > 0.01 ? AMBER : GREEN,
+          sub: cc.porPagar > 0.01 ? "Comprometido con proveedores" : "Sin deuda"
+        }),
+        elDp(Metric, {
+          label: "Resultado en caja", val: fmt(cobrado - cc.pagos),
+          color: cobrado - cc.pagos >= 0 ? GREEN : RED,
+          sub: cc.porPagar > 0.01 ? "Hoy " + fmt(cobrado - cc.pagados) : "Cobrado \u2212 pagado"
+        })
+      ),
+
+      /*#__PURE__*/React.createElement(Tabs, { tabs: TABS, active: subTab, onChange: setSubTab }), subTab === "resumen" && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
       style: cs.card
     }, /*#__PURE__*/React.createElement("table", {
       style: {
         width: "100%",
         borderCollapse: "collapse"
       }
-    }, /*#__PURE__*/React.createElement("tbody", null, [["Cliente", clienteNombre], ["Inicio", sel.fechaInicio || "—"], ["Fin est.", sel.fechaFin || "—"], ["Contrato", fmt(cc.contrato)], ["Presupuesto total", fmt(cc.costos)], ["Total pagado (costos)", fmt(cc.pagos)], ["Diferencia", fmt(cc.costos - cc.pagos)], ["Ganancia estimada", fmt(cc.contrato - cc.costos)], ["Rentabilidad", fmtPct(cc.rent)], ["Cobrado (facturas)", fmt(cobrado)], ["Por cobrar (facturas)", fmt(porCobrar)], ["Pendiente de facturar", fmt(Math.max(0, cc.contrato - cobrado - porCobrar))], ["Ganancia en caja (cobrado − pagado)", fmt(cobrado - cc.pagos)]].map(function (_ref33) {
+    }, /*#__PURE__*/React.createElement("tbody", null, [["Cliente", clienteNombre], ["Inicio", sel.fechaInicio || "—"], ["Fin est.", sel.fechaFin || "—"], ["Contrato", fmt(cc.contrato)], ["Presupuesto total", fmt(cc.costos)], ["Pagado a proveedores", fmt(cc.pagados)], ["Por pagar a proveedores", fmt(cc.porPagar)], ["Presupuesto sin ejecutar", fmt(Math.max(0, cc.costos - cc.pagos))], ["Ganancia estimada", fmt(cc.contrato - cc.costos)], ["Rentabilidad", fmtPct(cc.rent)], ["Cobrado (facturas)", fmt(cobrado)], ["Por cobrar (facturas)", fmt(porCobrar)], ["Pendiente de facturar", fmt(Math.max(0, cc.contrato - cobrado - porCobrar))], ["Caja hoy (cobrado − pagado)", fmt(cobrado - cc.pagados)], ["Resultado en caja (incl. por pagar)", fmt(cobrado - cc.pagos)], ["Estado", estadoProy(sel)]].map(function (_ref33) {
       var _ref34 = _slicedToArray(_ref33, 2),
         l = _ref34[0],
         v = _ref34[1];
@@ -3392,8 +3467,9 @@ function ModProyectos(_ref32) {
       }, /*#__PURE__*/React.createElement("span", {
         style: {
           fontWeight: 700,
-          color: NAVY
-        }
+          color: NAVY,
+        fontFamily: MONO
+      }
       }, fmt(f.monto)), /*#__PURE__*/React.createElement(Badge, {
         estado: f.estado
       })));
@@ -3459,117 +3535,236 @@ function ModProyectos(_ref32) {
       setModal(true);
     },
     style: cs.btnP
-  }, "+ Nuevo proyecto")), proyectos.length === 0 && /*#__PURE__*/React.createElement("div", {
-    style: _objectSpread(_objectSpread({}, cs.card), {}, {
-      textAlign: "center",
-      padding: "2rem",
-      color: SLATE
-    })
-  }, "Sin proyectos."), proyectos.map(function (p) {
-    var _clientes$find2;
-    var cc = calcP(p);
-    var cn = ((_clientes$find2 = clientes.find(function (c) {
-      return c.id === p.clienteId;
-    })) === null || _clientes$find2 === void 0 ? void 0 : _clientes$find2.nombre) || p.cliente || "—";
-    var factVinc = (data.facturas || []).filter(function (f) {
-      return f.origen === "Proyecto" && f.origenId === p.id;
+  }, "+ Nuevo proyecto")), (function () {
+    var agrupa = function agrupa(arr) {
+      var t = { contrato: 0, costos: 0, ganancia: 0, porPagar: 0, cobrado: 0 };
+      arr.forEach(function (p) {
+        var c = calcP(p);
+        t.contrato += c.contrato;
+        t.costos += c.costos;
+        t.ganancia += c.ganancia;
+        t.porPagar += c.porPagar;
+      });
+      return t;
+    };
+    var activos = proyectos.filter(proyEsActivo);
+    var contables = proyectos.filter(proyCuenta);
+    var totActivo = agrupa(activos);
+    var totTodo = agrupa(contables);
+    var porRevisar = proyectos.filter(function (p) { return sugerenciaCierre(p) !== null; });
+    var maxGanProy = proyectos.reduce(function (m, p) { return Math.max(m, Math.abs(calcP(p).ganancia)); }, 0);
+    var conteo = {};
+    proyectos.forEach(function (p) {
+      var e = estadoProy(p);
+      conteo[e] = (conteo[e] || 0) + 1;
     });
-    var cobrado = factVinc.filter(function (f) {
-      return f.estado === "Pagada";
-    }).reduce(function (s, f) {
-      return s + (f.monto || 0);
-    }, 0);
-    var porCobrar = factVinc.filter(function (f) {
-      return f.estado !== "Pagada" && f.estado !== "Borrador";
-    }).reduce(function (s, f) {
-      return s + (f.monto || 0);
-    }, 0);
-    return /*#__PURE__*/React.createElement("div", {
-      key: p.id,
-      style: _objectSpread(_objectSpread({}, cs.card), {}, {
-        cursor: "pointer"
-      }),
-      onClick: function onClick() {
-        setSelId(p.id);
-        setSubTab("resumen");
-      }
-    }, /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "flex-start"
-      }
-    }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-      style: {
-        fontWeight: 700,
-        fontSize: 15,
-        color: NAVY,
-        fontFamily: "Poppins,sans-serif"
-      }
-    }, p.nombre), /*#__PURE__*/React.createElement("div", {
-      style: {
-        fontSize: 12,
-        color: SLATE,
-        marginTop: 2
-      }
-    }, cn, p.fechaInicio ? " \xB7 ".concat(p.fechaInicio, " \u2192 ").concat(p.fechaFin || "?") : "")), /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "flex",
-        gap: 8,
-        alignItems: "center"
-      }
-    }, /*#__PURE__*/React.createElement("span", {
-      style: {
-        fontSize: 13,
-        fontWeight: 600,
-        color: parseFloat(cc.rent) >= 0 ? GREEN : RED
-      }
-    }, cc.rent, "%"), /*#__PURE__*/React.createElement("button", {
-      onClick: function onClick(e) {
-        e.stopPropagation();
-        setPf(_objectSpread({}, p));
-        setModal(true);
+    var visibles = proyectos.filter(function (p) {
+      if (fEstProy === "todos") return true;
+      if (fEstProy === "activos") return proyEsActivo(p);
+      return estadoProy(p) === fEstProy;
+    });
+    var sugerido = function sugerido(p) {
+      var cc = calcP(p);
+      var fv = (data.facturas || []).filter(function (f) {
+        return f.origen === "Proyecto" && f.origenId === p.id && f.estado !== "Borrador" && f.estado !== "Anulada";
+      });
+      var cob = fv.reduce(function (s, f) { return s + (f.monto || 0); }, 0);
+      return cc.contrato - cob > 0.01 ? "Por facturar" : "Cerrado";
+    };
+    var chipFiltro = function chipFiltro(id, texto, n) {
+      var act = fEstProy === id;
+      return elP("button", {
+        key: id,
+        onClick: function () { setFEstProy(id); },
+        style: {
+          cursor: "pointer", borderRadius: 999, padding: "4px 12px", fontSize: 12,
+          fontFamily: "Inter,sans-serif",
+          border: "1px solid " + (act ? MAGENTA : "rgba(13,27,42,0.12)"),
+          background: act ? MAGENTA + "12" : "#fff",
+          color: act ? MAGENTA : SLATE
+        }
+      }, texto + (n != null ? " · " + n : ""));
+    };
+
+    return elP("div", null,
+
+      elP("div", { style: { display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 } },
+        elP(Metric, {
+          label: "Cartera activa",
+          val: fmt(totActivo.contrato),
+          color: NAVY,
+          sub: activos.length + (activos.length === 1 ? " proyecto en juego" : " proyectos en juego")
+        }),
+        elP(Metric, {
+          label: "Ganancia cartera activa",
+          val: fmt(totActivo.ganancia),
+          color: totActivo.ganancia >= 0 ? GREEN : RED,
+          sub: "Contrato − presupuesto"
+        }),
+        elP(Metric, {
+          label: "Resultado acumulado",
+          val: fmt(totTodo.ganancia),
+          color: totTodo.ganancia >= 0 ? GREEN : RED,
+          sub: "Incluye proyectos cerrados"
+        }),
+        elP(Metric, {
+          label: "Por pagar",
+          val: fmt(totTodo.porPagar),
+          color: totTodo.porPagar > 0.01 ? AMBER : GREEN,
+          sub: totTodo.porPagar > 0.01 ? "Comprometido con proveedores" : "Sin deuda a proveedores"
+        })
+      ),
+
+      porRevisar.length > 0 && elP("div", {
+        style: _objectSpread(_objectSpread({}, cs.card), {}, {
+          padding: "10px 14px", marginBottom: 10,
+          borderLeft: "3px solid " + AMBER, borderRadius: 0
+        })
       },
-      style: cs.btnX
-    }, "Editar"), /*#__PURE__*/React.createElement("button", {
-      onClick: function onClick(e) {
-        e.stopPropagation();
-        setData(function (d) {
-          return _objectSpread(_objectSpread({}, d), {}, {
-            proyectos: d.proyectos.filter(function (x) {
-              return x.id !== p.id;
-            })
-          });
-        });
-      },
-      style: _objectSpread(_objectSpread({}, cs.btnX), {}, {
-        color: RED
+        elP("div", { style: { fontSize: 12, color: SLATE } },
+          elP("strong", { style: { color: NAVY } },
+            porRevisar.length + (porRevisar.length === 1 ? " proyecto pasó su fecha de fin" : " proyectos pasaron su fecha de fin")),
+          " y siguen En curso. Mientras no los cierres, inflan la cartera activa."
+        )
+      ),
+
+      elP("div", { style: { display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 12 } },
+        chipFiltro("activos", "Activos", activos.length),
+        chipFiltro("todos", "Todos", proyectos.length),
+        PROY_ORDEN.filter(function (e) { return conteo[e]; }).map(function (e) {
+          return chipFiltro(e, e, conteo[e]);
+        })
+      ),
+
+      proyectos.length === 0 && elP("div", {
+        style: _objectSpread(_objectSpread({}, cs.card), {}, { textAlign: "center", padding: "2rem", color: SLATE })
+      }, "Sin proyectos."),
+
+      proyectos.length > 0 && visibles.length === 0 && elP("div", {
+        style: _objectSpread(_objectSpread({}, cs.card), {}, { textAlign: "center", padding: "2rem", color: SLATE })
+      }, "Ningún proyecto en este estado."),
+
+      PROY_ORDEN.map(function (est) {
+        var grupo = visibles.filter(function (p) { return estadoProy(p) === est; });
+        if (!grupo.length) return null;
+        var tg = agrupa(grupo);
+        return elP("div", { key: est, style: { marginBottom: 14 } },
+
+          elP("div", {
+            style: {
+              display: "flex", alignItems: "center", gap: 8, marginBottom: 6, flexWrap: "wrap"
+            }
+          },
+            elP(Badge, { estado: est }),
+            elP("span", { style: { fontSize: 12, color: SLATE } },
+              grupo.length + (grupo.length === 1 ? " proyecto" : " proyectos") + " · contrato " + fmt(tg.contrato)),
+            elP("span", {
+              style: { fontSize: 12, fontWeight: 600, color: tg.ganancia >= 0 ? GREEN : RED, marginLeft: "auto" }
+            }, (tg.ganancia >= 0 ? "+" : "−") + fmt(Math.abs(tg.ganancia)).replace("B/. ", "B/. "))
+          ),
+
+          grupo.map(function (p) {
+            var cc = calcP(p);
+            var cl = clientes.find(function (c) { return c.id === p.clienteId; });
+            var cn = (cl && cl.nombre) || p.cliente || "—";
+            var fv = (data.facturas || []).filter(function (f) {
+              return f.origen === "Proyecto" && f.origenId === p.id;
+            });
+            var cobrado = fv.filter(function (f) { return f.estado === "Pagada"; })
+              .reduce(function (s, f) { return s + (f.monto || 0); }, 0);
+            var porCobrar = fv.filter(function (f) { return f.estado !== "Pagada" && f.estado !== "Borrador"; })
+              .reduce(function (s, f) { return s + (f.monto || 0); }, 0);
+            var dias = sugerenciaCierre(p);
+            var sug = dias !== null ? sugerido(p) : null;
+            var stats = [["Contrato", fmt(cc.contrato), NAVY], ["Cobrado", fmt(cobrado), GREEN],
+              ["Por cobrar", fmt(porCobrar), AMBER], ["Presupuesto", fmt(cc.costos), RED]];
+            if (cc.porPagar > 0.01) stats.push(["Por pagar", fmt(cc.porPagar), AMBER]);
+
+            return elP("div", {
+              key: p.id,
+              style: _objectSpread(_objectSpread({}, cs.card), {}, {
+                cursor: "pointer", marginBottom: 8,
+                opacity: est === "Cerrado" || est === "Cancelado" ? 0.75 : 1
+              }),
+              onClick: function () { setSelId(p.id); setSubTab("resumen"); }
+            },
+              elP("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 } },
+                elP("div", { style: { minWidth: 0 } },
+                  elP("div", {
+                    style: { fontWeight: 700, fontSize: 15, color: NAVY, fontFamily: "Poppins,sans-serif" }
+                  }, p.nombre),
+                  elP("div", { style: { fontSize: 12, color: SLATE, marginTop: 2 } },
+                    cn + (p.fechaInicio ? " · " + p.fechaInicio + " → " + (p.fechaFin || "?") : ""))
+                ),
+                elP("div", { style: { display: "flex", gap: 12, alignItems: "center", flexShrink: 0 } },
+                  elP("div", {
+                    style: { position: "relative", width: 140, height: 9, background: "#E8EAF0", borderRadius: 5 }
+                  },
+                    elP("div", { style: { position: "absolute", left: "50%", top: -3, bottom: -3, width: 1, background: "#C4C6D2" } }),
+                    elP("div", {
+                      style: {
+                        position: "absolute", top: 0, height: 9, borderRadius: 5,
+                        left: cc.ganancia >= 0 ? "50%" : (50 - (maxGanProy > 0 ? Math.abs(cc.ganancia) / maxGanProy * 50 : 0)) + "%",
+                        width: (maxGanProy > 0 ? Math.abs(cc.ganancia) / maxGanProy * 50 : 0) + "%",
+                        background: cc.ganancia === 0 ? "#C4C6D2" : (cc.ganancia > 0 ? FILL_OK : FILL_BAD)
+                      }
+                    })
+                  ),
+                  elP("div", { style: { textAlign: "right", width: 104 } },
+                    elP("div", {
+                      style: { fontSize: 14, fontWeight: 700, color: cc.ganancia >= 0 ? GREEN : RED }
+                    }, (cc.ganancia >= 0 ? "+" : "−") + fmt(Math.abs(cc.ganancia))),
+                    elP("div", {
+                      style: { fontSize: 11, color: parseFloat(cc.rent) >= 0 ? GREEN : RED }
+                    }, cc.rent + "%")
+                  ),
+                  elP("button", {
+                    onClick: function (e) { e.stopPropagation(); setPf(_objectSpread({}, p)); setModal(true); },
+                    style: cs.btnX
+                  }, "Editar"),
+                  elP("button", {
+                    onClick: function (e) {
+                      e.stopPropagation();
+                      setData(function (d) {
+                        return _objectSpread(_objectSpread({}, d), {}, {
+                          proyectos: (d.proyectos || []).filter(function (x) { return x.id !== p.id; })
+                        });
+                      });
+                    },
+                    style: _objectSpread(_objectSpread({}, cs.btnX), {}, { color: RED })
+                  }, "\xD7")
+                )
+              ),
+
+              dias !== null && elP("div", {
+                style: {
+                  display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap",
+                  marginTop: 8, padding: "6px 10px", borderRadius: 6, background: AMBER + "14"
+                }
+              },
+                elP("span", { style: { fontSize: 11, color: AMBER } },
+                  "Terminó hace " + dias + " días y sigue En curso"),
+                elP("button", {
+                  onClick: function (e) { e.stopPropagation(); cambiarEstadoProy(p.id, sug); },
+                  style: _objectSpread(_objectSpread({}, cs.btnX), {}, {
+                    color: AMBER, borderColor: AMBER + "66", padding: "2px 8px"
+                  })
+                }, "Marcar " + sug)
+              ),
+
+              elP("div", { style: { display: "flex", gap: 16, marginTop: 10, flexWrap: "wrap" } },
+                stats.map(function (st) {
+                  return elP("div", { key: st[0], style: { fontSize: 12, color: SLATE } },
+                    st[0] + ": ",
+                    elP("strong", { style: { color: st[2] } }, st[1]));
+                })
+              )
+            );
+          })
+        );
       })
-    }, "\xD7"))), /*#__PURE__*/React.createElement("div", {
-      style: {
-        display: "flex",
-        gap: 16,
-        marginTop: 10,
-        flexWrap: "wrap"
-      }
-    }, [["Contrato", fmt(cc.contrato), NAVY], ["Cobrado", fmt(cobrado), GREEN], ["Por cobrar", fmt(porCobrar), AMBER], ["Presupuesto", fmt(cc.costos), RED]].map(function (_ref35) {
-      var _ref36 = _slicedToArray(_ref35, 3),
-        l = _ref36[0],
-        v = _ref36[1],
-        col = _ref36[2];
-      return /*#__PURE__*/React.createElement("div", {
-        key: l,
-        style: {
-          fontSize: 12,
-          color: SLATE
-        }
-      }, l, ": ", /*#__PURE__*/React.createElement("strong", {
-        style: {
-          color: col
-        }
-      }, v));
-    })));
-  }), modal && /*#__PURE__*/React.createElement(Modal, {
+    );
+  })(), modal && /*#__PURE__*/React.createElement(Modal, {
     title: pf.nombre ? "Editar proyecto" : "Nuevo proyecto",
     onClose: function onClose() {
       return setModal(false);
@@ -3781,24 +3976,71 @@ function ProductoDetalle(_ref37) {
     });
   }
 
-  return React.createElement("div", null,
-    React.createElement("div", { style: { display: "flex", alignItems: "center", gap: 8, marginBottom: "1rem" } },
-      React.createElement("button", { onClick: onBack, style: cs.btnS }, "\u2190 Productos"),
-      React.createElement("h2", { style: { margin: 0, flex: 1, fontSize: 16, fontWeight: 700, color: NAVY, fontFamily: "Poppins,sans-serif" } }, freshProd.nombre),
-      React.createElement(Badge, { estado: freshProd.estado || "Activo" }),
-      React.createElement("button", { onClick: function() { setPf(_objectSpread({}, freshProd)); setModal("producto"); }, style: cs.btnX }, "Editar")
+  var elPr = React.createElement;
+  var costoBacklog = backlog.reduce(function (s2, x) { return s2 + (x.costoReal || x.costoEst || 0); }, 0);
+  var retColor = retornoPct >= 100 ? GREEN : retornoPct >= 50 ? AMBER : RED;
+  return elPr("div", null,
+
+    elPr("div", { style: { display: "flex", alignItems: "center", gap: 10, marginBottom: 16, flexWrap: "wrap" } },
+      elPr("button", { onClick: onBack, style: cs.btnS }, "\u2190 Productos"),
+      elPr("h2", { style: { margin: 0, flex: "1 1 auto", fontSize: 22, fontWeight: 600, color: NAVY, fontFamily: DISPLAY } }, freshProd.nombre),
+      elPr(Badge, { estado: freshProd.estado || "Activo" }),
+      elPr("button", { onClick: function () { setPf(_objectSpread({}, freshProd)); setModal("producto"); }, style: cs.btnX }, "Editar")
     ),
-    React.createElement("div", { style: { display: "flex", gap: 8, marginBottom: "1rem", flexWrap: "wrap" } },
-      React.createElement(Metric, { label: "Total backlog", val: backlog.length, color: NAVY }),
-      React.createElement(Metric, { label: "Solicitados", val: backlog.filter(function(x) { return x.estado === "Solicitado"; }).length, color: AMBER }),
-      React.createElement(Metric, { label: "Ejecutados", val: backlog.filter(function(x) { return x.estado === "Ejecutado"; }).length, color: GREEN }),
-      React.createElement(Metric, { label: "Costo total", val: fmt(backlog.reduce(function(s, x) { return s + (x.costoReal || x.costoEst || 0); }, 0)), color: RED }),
-      React.createElement(Metric, { label: "Clientes activos", val: clientesActivos.length, color: PURPLE }),
-      totalInvertido > 0 && React.createElement(Metric, { label: "Total invertido", val: fmt(totalInvertido), color: AMBER }),
-      totalInvertido > 0 && React.createElement(Metric, { label: "Ingreso acumulado", val: fmt(ingresosAcumulados), color: GREEN }),
-      totalInvertido > 0 && React.createElement(Metric, { label: "Retorno", val: retornoPct + "%", color: retornoPct >= 100 ? GREEN : retornoPct >= 50 ? AMBER : RED }),
-      mesesBreakEven && React.createElement(Metric, { label: "Break-even est.", val: mesesBreakEven + " meses", color: SLATE })
+
+    totalInvertido > 0 && elPr("div", {
+      style: {
+        background: "#fff", border: "0.5px solid " + LINE, borderRadius: 12,
+        boxShadow: "0 4px 8px rgba(0,0,0,.06)", padding: "26px 30px 22px", marginBottom: 20
+      }
+    },
+      elPr("div", {
+        style: { fontSize: 12, fontWeight: 600, letterSpacing: "0.09em", textTransform: "uppercase", color: PURPLE, marginBottom: 12 }
+      }, "Retorno de la inversi\u00F3n"),
+      elPr("div", { style: { display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" } },
+        elPr("div", {
+          style: { fontFamily: MONO, fontWeight: 500, fontSize: 48, lineHeight: 1.05, letterSpacing: "-0.02em", color: retColor }
+        }, retornoPct + " %"),
+        elPr("span", {
+          style: { fontSize: 12, fontWeight: 600, padding: "6px 14px", borderRadius: 999, background: retColor + "16", color: retColor }
+        }, retornoPct >= 100 ? "Inversi\u00F3n recuperada" : "A\u00FAn sin recuperar")
+      ),
+      elPr("div", { style: { fontSize: 15, lineHeight: 1.6, color: INK, marginTop: 12, maxWidth: 760 } },
+        "Invertiste " + fmt(totalInvertido) + " y el producto ha generado " + fmt(ingresosAcumulados) +
+        (mesesBreakEven ? ". Al ritmo actual recuperas lo invertido en unos " + mesesBreakEven + " meses." : ".")
+      )
     ),
+
+    totalInvertido > 0 && elPr(SecTitle, { t: "Inversi\u00F3n", s: "Construcci\u00F3n del producto" }),
+    totalInvertido > 0 && elPr("div", { style: { display: "flex", gap: 8, marginBottom: 20, flexWrap: "wrap" } },
+      elPr(Metric, { label: "Total invertido", val: fmt(totalInvertido), color: NAVY, sub: "Desarrollo, dise\u00F1o e infra" }),
+      elPr(Metric, { label: "Ingreso acumulado", val: fmt(ingresosAcumulados), color: GREEN, sub: "Cobrado por este producto" }),
+      elPr(Metric, {
+        label: "Por recuperar",
+        val: fmt(Math.max(0, totalInvertido - ingresosAcumulados)),
+        color: totalInvertido - ingresosAcumulados > 0 ? AMBER : GREEN,
+        sub: mesesBreakEven ? "Break-even en ~" + mesesBreakEven + " meses" : "Inversi\u00F3n cubierta"
+      })
+    ),
+
+    elPr(SecTitle, { t: "Backlog y clientes", s: backlog.length + (backlog.length === 1 ? " \u00EDtem" : " \u00EDtems") }),
+    elPr("div", { style: { display: "flex", gap: 8, marginBottom: 20, flexWrap: "wrap" } },
+      elPr(Metric, {
+        label: "Solicitados",
+        val: backlog.filter(function (x) { return x.estado === "Solicitado"; }).length,
+        color: backlog.some(function (x) { return x.estado === "Solicitado"; }) ? AMBER : SLATE,
+        sub: "Pendientes de ejecutar"
+      }),
+      elPr(Metric, {
+        label: "Ejecutados",
+        val: backlog.filter(function (x) { return x.estado === "Ejecutado"; }).length,
+        color: backlog.some(function (x) { return x.estado === "Ejecutado"; }) ? GREEN : SLATE,
+        sub: "Entregados"
+      }),
+      elPr(Metric, { label: "Costo del backlog", val: fmt(costoBacklog), color: costoBacklog > 0.01 ? RED : SLATE, sub: "Real o estimado" }),
+      elPr(Metric, { label: "Clientes activos", val: clientesActivos.length, color: clientesActivos.length ? PURPLE : SLATE, sub: "Con este producto" })
+    ),
+
     React.createElement(Tabs, { tabs: TABS, active: tab, onChange: setTab }),
 
     tab === "backlog" && React.createElement(InlineList, {
@@ -4416,8 +4658,9 @@ function FeeDetalle(_ref41) {
       }, p.mes), /*#__PURE__*/React.createElement("td", {
         key: "mo",
         style: _objectSpread(_objectSpread({}, cs.td), {}, {
-          fontWeight: 600
-        })
+          fontWeight: 600,
+        fontFamily: MONO
+      })
       }, fmt(p.monto)), /*#__PURE__*/React.createElement("td", {
         key: "f",
         style: cs.td
@@ -4569,8 +4812,9 @@ function ModFees(_ref42) {
       frecuencia: f.frecuencia
     })), "/mes)"), ' ', "\xB7 Cobrado: ", /*#__PURE__*/React.createElement("strong", {
       style: {
-        color: GREEN
-      }
+        color: GREEN,
+      fontFamily: MONO
+    }
     }, fmt(pagado)), " \xB7 Vence: ", f.vencimiento || "—")), /*#__PURE__*/React.createElement("div", {
       style: {
         display: "flex",
@@ -4830,8 +5074,9 @@ function ModFacturas(_ref43) {
       style: cs.td
     }, f.concepto), /*#__PURE__*/React.createElement("td", {
       style: _objectSpread(_objectSpread({}, cs.td), {}, {
-        fontWeight: 600
-      })
+        fontWeight: 600,
+      fontFamily: MONO
+    })
     }, fmt(f.monto)), /*#__PURE__*/React.createElement("td", {
       style: cs.td
     }, f.emision), /*#__PURE__*/React.createElement("td", {
@@ -5053,8 +5298,9 @@ function RecurrenteDetalle(_ref44) {
       }, mesDePago(p) ? mesLabel(mesDePago(p)) : p.mes || "\u2014"), /*#__PURE__*/React.createElement("td", {
         key: "mo",
         style: _objectSpread(_objectSpread({}, cs.td), {}, {
-          fontWeight: 600
-        })
+          fontWeight: 600,
+        fontFamily: MONO
+      })
       }, fmt(p.monto)), /*#__PURE__*/React.createElement("td", {
         key: "f",
         style: cs.td
@@ -5355,8 +5601,9 @@ function ModRecurrentes(_ref45) {
       style: {
         fontWeight: 700,
         fontSize: 14,
-        color: RED
-      }
+        color: RED,
+      fontFamily: MONO
+    }
     }, fmt(x.monto), " ", /*#__PURE__*/React.createElement("span", {
       style: {
         fontSize: 11,
@@ -5994,7 +6241,7 @@ function ModGastos(_ref49) {
             el("span", { style: { color: NAVY, fontWeight: 600 } }, fmt(c.monto) + " · " + pctTot.toFixed(0) + "%")
           ),
           el("div", { style: { height: 6, background: CLOUD, borderRadius: 4, overflow: "hidden" } },
-            el("div", { style: { width: pct + "%", height: "100%", background: MAGENTA, borderRadius: 4 } })
+            el("div", { style: { width: pct + "%", height: "100%", background: PURPLE, borderRadius: 4 } })
           )
         );
       })
@@ -6049,8 +6296,7 @@ function ModGastos(_ref49) {
                   style: Object.assign({}, cs.td, {
                     fontWeight: 600,
                     color: g.estado === "Cancelado" ? SLATE : g.estado === "Pagado" || !g.estado ? RED : AMBER,
-                    textDecoration: g.estado === "Cancelado" ? "line-through" : "none"
-                  })
+                    textDecoration: g.estado === "Cancelado" ? "line-through" : "none", fontFamily: MONO })
                 }, fmt(g.monto)),
                 el("td", { style: cs.td }, g.fecha || "—"),
                 el("td", { style: cs.td }, g.recurrencia
@@ -6090,7 +6336,9 @@ function ModGastos(_ref49) {
                   style: { padding: "8px 10px", fontSize: 12, fontWeight: 700, color: NAVY, background: CLOUD, textAlign: "right" }
                 }, "Total mostrado" + (canceladosSel > 0 ? " (excl. " + canceladosSel + " cancelado" + (canceladosSel > 1 ? "s" : "") + ")" : "")),
                 el("td", {
-                  style: { padding: "8px 10px", fontSize: 13, fontWeight: 700, color: RED, background: CLOUD }
+                  style: { padding: "8px 10px", fontSize: 13, fontWeight: 700, color: RED, background: CLOUD,
+                  fontFamily: MONO
+                }
                 }, fmt(totalFiltrado)),
                 el("td", { colSpan: 6, style: { background: CLOUD } })
               ));
@@ -6293,8 +6541,9 @@ function ModCobrar(_ref50) {
         fontWeight: 700,
         color: AMBER,
         whiteSpace: "nowrap",
-        marginLeft: "auto"
-      }
+        marginLeft: "auto",
+      fontFamily: MONO
+    }
     }, fmt(f.monto)), /*#__PURE__*/React.createElement("span", {
       style: {
         fontSize: 11,
@@ -6442,109 +6691,80 @@ function ModSocios(_ref51) {
       metodo: "ACH"
     });
   }
-  return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h2", {
-    style: {
-      margin: "0 0 0.5rem",
-      fontSize: 16,
-      fontWeight: 700,
-      color: NAVY,
-      fontFamily: "Poppins,sans-serif"
-    }
-  }, "Distribuci\xF3n de Utilidades"), /*#__PURE__*/React.createElement("p", {
-    style: {
-      fontSize: 13,
-      color: SLATE,
-      marginBottom: "1rem"
-    }
-  }, "Capital Operativo 30% \xB7 Repago inversi\xF3n 20% \xB7 Dividendos 50% \xB7 Base neta con gastos corp. de " + mesLabel(mesVigenteG) + " (" + fmt(gastosCorp) + (gastosCorpPend > 0 ? ", incl. " + fmt(gastosCorpPend) + " por pagar" : "") + ")"), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: "1fr 1fr 1fr",
-      gap: 10,
-      marginBottom: "1rem"
-    }
-  }, SOCIOS.map(function (s) {
-    var pagado = dist.filter(function (d) {
-      return d.socio === s.id && d.estado === "Pagado";
-    }).reduce(function (sum, d) {
-      return sum + (d.monto || 0);
-    }, 0);
-    var pendiente = dist.filter(function (d) {
-      return d.socio === s.id && d.estado === "Pendiente";
-    }).reduce(function (sum, d) {
-      return sum + (d.monto || 0);
-    }, 0);
-    return /*#__PURE__*/React.createElement("div", {
-      key: s.id,
-      style: _objectSpread(_objectSpread({}, cs.card), {}, {
-        borderTop: "3px solid ".concat(MAGENTA)
-      })
-    }, /*#__PURE__*/React.createElement("div", {
-      style: {
-        fontWeight: 700,
-        fontSize: 15,
-        color: NAVY,
-        fontFamily: "Poppins,sans-serif",
-        marginBottom: 4
-      }
-    }, s.nombre), /*#__PURE__*/React.createElement("div", {
-      style: {
-        fontSize: 12,
-        color: SLATE,
-        marginBottom: 10
-      }
-    }, s.pct, "% participaci\xF3n"), /*#__PURE__*/React.createElement("div", {
-      style: {
-        fontSize: 12,
-        color: SLATE
-      }
-    }, "Cobrado: ", /*#__PURE__*/React.createElement("strong", {
-      style: {
-        color: GREEN
-      }
-    }, fmt(pagado))), /*#__PURE__*/React.createElement("div", {
-      style: {
-        fontSize: 12,
-        color: SLATE
-      }
-    }, "Pendiente: ", /*#__PURE__*/React.createElement("strong", {
-      style: {
-        color: AMBER
-      }
-    }, fmt(pendiente))), mrr > 0 && /*#__PURE__*/React.createElement("div", {
-      style: {
-        marginTop: 8,
-        padding: "6px 8px",
-        background: CLOUD,
-        borderRadius: 6,
-        fontSize: 11,
-        color: SLATE
-      }
-    }, "Dividendo est./mes: ", /*#__PURE__*/React.createElement("strong", {
-      style: {
-        color: PURPLE
-      }
-    }, fmt(baseNeta * (DIST.dividendos / 100) * (s.pct / 100)))));
-  })), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "flex",
-      justifyContent: "space-between",
-      alignItems: "center",
-      marginBottom: 10
-    }
-  }, /*#__PURE__*/React.createElement("span", {
-    style: {
-      fontSize: 14,
-      fontWeight: 600,
-      color: NAVY,
-      fontFamily: "Poppins,sans-serif"
-    }
-  }, "Historial de pagos"), /*#__PURE__*/React.createElement("button", {
-    onClick: function onClick() {
-      return setModal(true);
+  var elS = React.createElement;
+  var divMes = baseNeta * (DIST.dividendos / 100);
+  return elS("div", null,
+
+    elS("div", {
+      style: { display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 16, flexWrap: "wrap", marginBottom: 16 }
     },
-    style: cs.btnP
-  }, "+ Registrar pago")), /*#__PURE__*/React.createElement(InlineList, {
+      elS("h2", { style: { margin: 0, fontSize: 22, fontWeight: 600, color: NAVY, fontFamily: DISPLAY } }, "Socios y utilidades"),
+      elS("div", { style: { fontSize: 12, color: SLATE } }, "Base de " + mesLabel(mesVigenteG))
+    ),
+
+    elS("div", {
+      style: {
+        background: "#fff", border: "0.5px solid " + LINE, borderRadius: 12,
+        boxShadow: "0 4px 8px rgba(0,0,0,.06)", padding: "26px 30px 22px", marginBottom: 20
+      }
+    },
+      elS("div", {
+        style: { fontSize: 12, fontWeight: 600, letterSpacing: "0.09em", textTransform: "uppercase", color: PURPLE, marginBottom: 12 }
+      }, "Base distribuible del mes"),
+      elS("div", {
+        style: { fontFamily: MONO, fontWeight: 500, fontSize: 48, lineHeight: 1.05, letterSpacing: "-0.02em", color: baseNeta > 0 ? NAVY : SLATE }
+      }, fmt(baseNeta)),
+      elS("div", { style: { fontSize: 15, lineHeight: 1.6, color: INK, marginTop: 12, maxWidth: 760 } },
+        baseNeta > 0
+          ? "MRR de " + fmt(mrr) + " menos recurrentes y gastos corp. de " + mesLabel(mesVigenteG) +
+            (gastosCorpPend > 0 ? ", incluidos " + fmt(gastosCorpPend) + " que a\u00FAn no pagas." : ".")
+          : "Sin MRR activo no hay base que repartir. Lo que entra hoy viene de proyectos, no del negocio recurrente."
+      )
+    ),
+
+    elS(SecTitle, { t: "Reparto del mes", s: "30 % operativo \u00B7 20 % repago \u00B7 50 % dividendos" }),
+    elS("div", { style: { display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 20 } },
+      elS(Metric, { label: "Capital operativo", val: fmt(baseNeta * (DIST.operativo / 100)), color: NAVY, sub: DIST.operativo + " % de la base" }),
+      elS(Metric, { label: "Repago inversi\u00F3n", val: fmt(baseNeta * (DIST.repago / 100)), color: PURPLE, sub: DIST.repago + " % de la base" }),
+      elS(Metric, { label: "Dividendos", val: fmt(divMes), color: MAGENTA, sub: DIST.dividendos + " % a repartir entre socios" })
+    ),
+
+    elS(SecTitle, { t: "Socios", s: SOCIOS.length + " participaciones" }),
+    elS("div", { style: { display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10, marginBottom: 20 } },
+      SOCIOS.map(function (so) {
+        var pagado = dist.filter(function (d) { return d.socio === so.id && d.estado === "Pagado"; })
+          .reduce(function (sum, d) { return sum + (d.monto || 0); }, 0);
+        var pendiente = dist.filter(function (d) { return d.socio === so.id && d.estado === "Pendiente"; })
+          .reduce(function (sum, d) { return sum + (d.monto || 0); }, 0);
+        return elS("div", {
+          key: so.id,
+          style: { background: "#fff", border: "0.5px solid " + LINE, borderRadius: 12, boxShadow: "0 4px 8px rgba(0,0,0,.06)", padding: "18px 20px" }
+        },
+          elS("div", { style: { display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 } },
+            elS("div", { style: { fontWeight: 600, fontSize: 15, color: NAVY, fontFamily: DISPLAY } }, so.nombre),
+            elS("div", { style: { fontSize: 12, color: SLATE } }, so.pct + " %")
+          ),
+          elS("div", { style: { fontSize: 12, color: SLATE, margin: "14px 0 4px" } }, "Dividendo estimado del mes"),
+          elS("div", {
+            style: { fontFamily: MONO, fontWeight: 500, fontSize: 26, letterSpacing: "-0.01em", color: divMes > 0 ? PURPLE : SLATE }
+          }, fmt(divMes * (so.pct / 100))),
+          elS("div", { style: { height: 1, background: LINE, margin: "14px 0 12px" } }),
+          elS("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 12, color: SLATE, marginBottom: 5 } },
+            elS("span", null, "Cobrado"),
+            elS("span", { style: { fontFamily: MONO, color: pagado > 0 ? GREEN : SLATE } }, fmt(pagado))
+          ),
+          elS("div", { style: { display: "flex", justifyContent: "space-between", fontSize: 12, color: SLATE } },
+            elS("span", null, "Pendiente"),
+            elS("span", { style: { fontFamily: MONO, color: pendiente > 0 ? AMBER : SLATE } }, fmt(pendiente))
+          )
+        );
+      })
+    ),
+
+    elS("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12, flexWrap: "wrap" } },
+      elS(SecTitle, { t: "Historial de pagos", s: "Dividendos y repagos ya pagados" }),
+      elS("button", { onClick: function () { setModal(true); }, style: cs.btnP }, "+ Registrar pago")
+    ), /*#__PURE__*/React.createElement(InlineList, {
     items: dist,
     cols: ["Mes", "Socio", "Tipo", "Monto", "Fecha", "Método", "Referencia", "Estado"],
     btnLabel: "",
@@ -6618,8 +6838,9 @@ function ModSocios(_ref51) {
       }, d.tipo)), /*#__PURE__*/React.createElement("td", {
         key: "mo",
         style: _objectSpread(_objectSpread({}, cs.td), {}, {
-          fontWeight: 600
-        })
+          fontWeight: 600,
+        fontFamily: MONO
+      })
       }, fmt(d.monto)), /*#__PURE__*/React.createElement("td", {
         key: "f",
         style: cs.td
@@ -6654,7 +6875,32 @@ function ModSocios(_ref51) {
 // ── MOD DASHBOARD ─────────────────────────────────────────
 function ModDashboard(_ref52) {
   var data = _ref52.data;
+  var irA = _ref52.irA;
   var elD = React.createElement;
+  var _acc = useState({}), acc = _acc[0], setAcc = _acc[1];
+  function secHeader(k, titulo, sub) {
+    var ab = !!acc[k];
+    return React.createElement("div", {
+      key: "h-" + k,
+      onClick: function () {
+        setAcc(function (a) {
+          var n = Object.assign({}, a);
+          n[k] = !n[k];
+          return n;
+        });
+      },
+      style: {
+        display: "flex", alignItems: "center", gap: 8, cursor: "pointer",
+        padding: "10px 0", borderBottom: "0.5px solid " + CLOUD
+      }
+    },
+      React.createElement("span", { style: { fontSize: 12, color: SLATE, width: 12 } }, ab ? "\u25BE" : "\u25B8"),
+      React.createElement("span", {
+        style: { fontSize: 13, fontWeight: 600, color: NAVY, fontFamily: "Poppins,sans-serif" }
+      }, titulo),
+      React.createElement("span", { style: { fontSize: 11, color: SLATE, marginLeft: "auto" } }, sub)
+    );
+  }
   var _dsh = useState("mes"), preset = _dsh[0], setPreset = _dsh[1];
   var _dsD = useState(function () { return mesActualKey(); }), cDesde = _dsD[0], setCDesde = _dsD[1];
   var _dsH = useState(function () { return mesActualKey(); }), cHasta = _dsH[0], setCHasta = _dsH[1];
@@ -6744,8 +6990,10 @@ function ModDashboard(_ref52) {
   var cobradoHist = facturasVig.filter(function (f) { return f.estado === "Pagada"; })
     .reduce(function (t, f) { return t + (f.monto || 0); }, 0);
   var costosProyPagados = (data.proyectos || []).reduce(function (t, pr) {
-    return t + (pr.gastos || []).filter(function (x) { return x.estado !== "Pendiente"; })
-      .reduce(function (u, x) { return u + (x.monto || 0); }, 0);
+    return t + calcP(pr).pagados;
+  }, 0);
+  var porPagarProy = (data.proyectos || []).reduce(function (t, pr) {
+    return t + calcP(pr).porPagar;
   }, 0);
   var gastosPagadosHist = (data.gastos || []).filter(function (g) {
     return gastoVigente(g) && (g.estado || "Pagado") === "Pagado";
@@ -6758,6 +7006,16 @@ function ModDashboard(_ref52) {
     return x.estado === "Pagado";
   }).reduce(function (t, x) { return t + (x.monto || 0); }, 0);
   var cajaEst = cobradoHist - costosProyPagados - gastosPagadosHist - recPagadosHist - pagosSocios;
+  var gastosCorpPendHist = (data.gastos || []).filter(function (g) {
+    return gastoVigente(g) && ["Pendiente", "Mora"].indexOf(g.estado || "Pagado") >= 0;
+  }).reduce(function (t, g) { return t + (g.monto || 0); }, 0);
+  var recPendHist = recTodos(data).reduce(function (t, it) {
+    return t + (it.pagos || []).filter(function (pg) {
+      return ["Pendiente", "Mora"].indexOf(pg.estado) >= 0;
+    }).reduce(function (u, pg) { return u + (pg.monto || 0); }, 0);
+  }, 0);
+  var comprometido = porPagarProy + gastosCorpPendHist + recPendHist;
+  var cajaTrasCompromisos = cajaEst - comprometido;
   var burn = totalRec + gastosCorp;
   var autonomia = burn > 0 ? cajaEst / burn : null;
   var cobroRecPeriodo = facturasRango.filter(function (f) {
@@ -6765,7 +7023,21 @@ function ModDashboard(_ref52) {
   }).reduce(function (t, f) { return t + (f.monto || 0); }, 0);
   var cubiertoPorCaja = Math.max(0, gastosPeriodo + recPagadoPeriodo - cobroRecPeriodo);
   var pm = function pm(v) { return fmt(v / nMeses) + "/mes"; };
-  var proyActivos = (data.proyectos || []).filter(function (p) { return !p.estado || p.estado === "Activo"; });
+  var proyActivos = (data.proyectos || []).filter(proyEsActivo);
+  var proyContables = (data.proyectos || []).filter(proyCuenta);
+  var gananciaAcum = proyContables.reduce(function (t, pr) { return t + calcP(pr).ganancia; }, 0);
+  var lineasProy = proyContables.map(function (pr) {
+    var c = calcP(pr);
+    var cl = (data.clientes || []).find(function (x) { return x.id === pr.clienteId; });
+    return {
+      id: pr.id,
+      nombre: pr.nombre || "Proyecto sin nombre",
+      cliente: (cl && cl.nombre) || pr.cliente || "\u2014",
+      estado: estadoProy(pr),
+      ganancia: c.ganancia
+    };
+  }).sort(function (a, b) { return Math.abs(b.ganancia) - Math.abs(a.ganancia); });
+  var maxGan = lineasProy.reduce(function (m, L) { return Math.max(m, Math.abs(L.ganancia)); }, 0);
   var pContrato = 0, pPresup = 0, pPagado = 0, pCobrado = 0, pSinFacturar = 0, proySinFact = 0;
   var detSinFacturar = [];
   proyActivos.forEach(function (pr) {
@@ -6824,6 +7096,27 @@ function ModDashboard(_ref52) {
       color: AMBER
     });
   });
+  var porCobrarHist = facturasVig.filter(function (f) {
+    return ["Emitida", "Pendiente", "Vencida", "Mora"].indexOf(f.estado) >= 0;
+  }).reduce(function (t, f) { return t + (f.monto || 0); }, 0);
+  var trasCobrar = cajaTrasCompromisos + porCobrarHist;
+  var mesesTrasCobrar = burn > 0 ? trasCobrar / burn : null;
+  var nivel = (cajaTrasCompromisos < 0 || (autonomia !== null && autonomia < 3)) ? "critico"
+    : (autonomia !== null && autonomia < 6) ? "alerta" : "ok";
+  var nivelColor = nivel === "critico" ? RED : nivel === "alerta" ? AMBER : GREEN;
+  var nivelPill = cajaTrasCompromisos < 0
+    ? "Caja comprometida"
+    : autonomia === null
+      ? "Sin salida mensual"
+      : autonomia >= 6
+        ? autonomia.toFixed(1) + " meses de autonom\u00EDa"
+        : "Autonom\u00EDa " + autonomia.toFixed(1) + " meses";
+  var nivelSub = porCobrarHist > 0.01
+    ? "Cobrar los " + fmt(porCobrarHist) + " pendientes te deja en " + fmt(trasCobrar) +
+      (mesesTrasCobrar !== null ? " \u00B7 " + mesesTrasCobrar.toFixed(1) + " meses" : "")
+    : comprometido > 0.01
+      ? "Incluye " + fmt(comprometido) + " que debes y a\u00FAn no pagas"
+      : "Sin cobros ni deudas pendientes registradas";
   var alertas = [].concat(alertasExtra, _toConsumableArray(factVencidas.map(function (f) {
     var _clientes$find1;
     return {
@@ -6849,409 +7142,341 @@ function ModDashboard(_ref52) {
       color: AMBER
     };
   })));
+  var hoyLargo = new Date().toLocaleDateString("es-PA", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   return /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
     style: {
-      background: NAVY,
-      borderRadius: 12,
-      padding: "1rem 1.25rem",
-      marginBottom: "1.5rem",
       display: "flex",
-      alignItems: "center",
-      gap: 16
+      alignItems: "baseline",
+      justifyContent: "space-between",
+      gap: 16,
+      flexWrap: "wrap",
+      marginBottom: 16
     }
-  }, /*#__PURE__*/React.createElement("img", {
-    src: "https://www.henkancx.com/logo-henkancx.png",
-    alt: "HenkanCX",
+  }, /*#__PURE__*/React.createElement("h2", {
     style: {
-      height: 36,
-      objectFit: "contain"
-    },
-    onError: function onError(e) {
-      return e.target.style.display = "none";
-    }
-  }), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 18,
-      fontWeight: 700,
-      color: "#fff",
+      margin: 0,
+      fontSize: 22,
+      fontWeight: 600,
+      color: NAVY,
       fontFamily: "Poppins,sans-serif"
     }
-  }, "Dashboard Financiero"), /*#__PURE__*/React.createElement("div", {
+  }, "Dashboard financiero"), /*#__PURE__*/React.createElement("div", {
+    style: { fontSize: 12, color: SLATE }
+  }, hoyLargo)), elD("div", {
     style: {
-      fontSize: 12,
-      color: "rgba(255,255,255,0.6)"
+      background: "#fff",
+      border: "0.5px solid " + LINE,
+      borderRadius: 12,
+      boxShadow: "0 4px 8px rgba(0,0,0,.06)",
+      padding: "26px 30px 22px",
+      marginBottom: 12
     }
-  }, "HenkanCX \u2014 Vista gerencial"))), elD("div", {
-    style: Object.assign({}, cs.card, {
-      padding: "10px 14px", marginBottom: 12,
-      display: "flex", gap: 10, alignItems: "flex-end", flexWrap: "wrap"
-    })
   },
-    elD("div", null,
-      elD("span", { style: cs.lbl }, "Per\u00EDodo"),
-      elD("select", {
-        style: Object.assign({}, cs.inp, { width: "auto", minWidth: 150, padding: "5px 8px", fontSize: 12 }),
-        value: preset,
-        onChange: function (e) {
-          var v = e.target.value;
-          if (v === "custom") { setCDesde(rDesde); setCHasta(rHasta); }
-          setPreset(v);
+    elD("div", {
+      style: {
+        fontSize: 12, fontWeight: 600, letterSpacing: "0.09em",
+        textTransform: "uppercase", color: PURPLE, marginBottom: 12
+      }
+    }, "Caja disponible hoy"),
+    elD("div", { style: { display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" } },
+      elD("div", {
+        style: {
+          fontFamily: MONO, fontWeight: 500, fontSize: 48, lineHeight: 1.05,
+          letterSpacing: "-0.02em", color: nivelColor
         }
-      },
-        elD("option", { value: "mes" }, "Este mes"),
-        elD("option", { value: "3m" }, "\u00DAltimos 3 meses"),
-        elD("option", { value: "6m" }, "\u00DAltimos 6 meses"),
-        elD("option", { value: "12m" }, "\u00DAltimos 12 meses"),
-        elD("option", { value: "anio" }, "Este a\u00F1o"),
-        elD("option", { value: "todo" }, "Todo el historial"),
-        elD("option", { value: "custom" }, "Personalizado")
-      )
+      }, fmt(cajaTrasCompromisos)),
+      elD("span", {
+        style: {
+          fontSize: 12, fontWeight: 600, padding: "6px 14px", borderRadius: 999,
+          background: nivelColor + "16", color: nivelColor, letterSpacing: "0.03em"
+        }
+      }, nivelPill)
     ),
-    elD("div", null,
-      elD("span", { style: cs.lbl }, "Desde"),
-      elD("input", {
-        type: "month",
-        style: Object.assign({}, cs.inp, { width: "auto", padding: "5px 8px", fontSize: 12 }),
-        value: rDesde,
-        onChange: function (e) { setCDesde(e.target.value); setCHasta(rHasta); setPreset("custom"); }
-      })
-    ),
-    elD("div", null,
-      elD("span", { style: cs.lbl }, "Hasta"),
-      elD("input", {
-        type: "month",
-        style: Object.assign({}, cs.inp, { width: "auto", padding: "5px 8px", fontSize: 12 }),
-        value: rHasta,
-        onChange: function (e) { setCHasta(e.target.value); setCDesde(rDesde); setPreset("custom"); }
-      })
-    ),
-    elD("div", { style: { fontSize: 11, color: SLATE, paddingBottom: 8 } },
-      rLabel + " \u00B7 " + nMeses + (nMeses > 1 ? " meses" : " mes")
-    ),
-    preset !== "mes" && elD("button", {
-      onClick: function () { setPreset("mes"); },
-      style: Object.assign({}, cs.btnX, { padding: "6px 12px", marginBottom: 4 })
-    }, "Volver a este mes")
+    elD("div", {
+      style: { fontSize: 15, lineHeight: 1.6, color: INK, marginTop: 12, maxWidth: 760 }
+    }, nivelSub)
   ),
 
-  elD(SecTitle, {
-    t: "Caja y autonom\u00EDa",
-    s: "Estimado seg\u00FAn lo registrado \u00B7 hist\u00F3rico completo"
-  }),
-  elD("div", { style: { display: "flex", gap: 8, marginBottom: 20, flexWrap: "wrap" } },
-    elD(Metric, {
-      label: "Caja estimada",
-      val: fmt(cajaEst),
-      color: cajaEst > 0 ? GREEN : RED,
-      sub: "Cobrado \u2212 costos \u2212 gastos \u2212 socios"
-    }),
-    elD(Metric, {
-      label: "Salida mensual (burn)",
-      val: fmt(burn),
-      color: RED,
-      sub: "Recurrentes " + fmt(totalRec) + " + gastos " + fmt(gastosCorp)
-    }),
-    elD(Metric, {
-      label: "Autonom\u00EDa",
-      val: autonomia === null ? "\u2014" : (autonomia < 0 ? "0" : autonomia.toFixed(1)) + " meses",
-      color: autonomia === null ? SLATE : autonomia >= 6 ? GREEN : autonomia >= 3 ? AMBER : RED,
-      sub: burn > 0 ? "Caja \u00F7 salida mensual" : "Sin salida mensual"
-    }),
-    elD(Metric, {
-      label: "Cubierto por caja",
-      val: fmt(cubiertoPorCaja),
-      color: cubiertoPorCaja > 0 ? AMBER : GREEN,
-      sub: cubiertoPorCaja > 0 ? "Recurrente sin ingreso propio \u00B7 " + rLabel : "El recurrente se autofinancia"
-    })
-  ),
-
-  elD(SecTitle, {
-    t: "Resultado del per\u00EDodo",
-    s: rLabel + " \u00B7 totales acumulados \u00B7 criterio de caja"
-  }),
-  elD("div", { style: { display: "flex", gap: 8, marginBottom: 20, flexWrap: "wrap" } },
-    elD(Metric, {
-      label: "Cobrado",
-      val: fmt(cobrado),
-      color: GREEN,
-      sub: nMeses > 1 ? pm(cobrado) : "Facturas pagadas"
-    }),
-    elD(Metric, {
-      label: "Gastos",
-      val: fmt(gastosPeriodo),
-      color: RED,
-      sub: (nMeses > 1 ? pm(gastosPeriodo) : "Gastos del mes") +
-        (gastosCorpPend > 0 ? " \u00B7 " + fmt(gastosCorpPend) + " pendiente" : "")
-    }),
-    elD(Metric, {
-      label: "Recurrentes pagados",
-      val: fmt(recPagadoPeriodo),
-      color: PURPLE,
-      sub: (nMeses > 1 ? pm(recPagadoPeriodo) : "Pagos registrados") +
-        (recPendPeriodo > 0 ? " \u00B7 " + fmt(recPendPeriodo) + " pendiente" : "")
-    }),
-    elD(Metric, {
-      label: "Resultado",
-      val: fmt(resultadoPeriodo),
-      color: resultadoPeriodo >= 0 ? GREEN : RED,
-      sub: (nMeses > 1 ? pm(resultadoPeriodo) + " \u00B7 " : "") + "Cobrado \u2212 gastos \u2212 recurrentes"
-    })
-  ),
-
-  elD(SecTitle, {
-    t: "Facturaci\u00F3n",
-    s: rLabel + " \u00B7 por fecha de emisi\u00F3n" + (sinFecha.length > 0 ? " (incl. " + sinFecha.length + " sin fecha)" : "")
-  }),
-  elD("div", { style: { display: "flex", gap: 8, marginBottom: 20, flexWrap: "wrap" } },
-    elD(Metric, {
-      label: "Facturado",
-      val: fmt(facturado),
-      color: NAVY,
-      sub: "Hist\u00F3rico total " + fmt(facturadoHist) +
-        (montoBorradores > 0 ? " \u00B7 excl. borradores" : "")
-    }),
-    elD(Metric, {
-      label: "Cobrado",
-      val: fmt(cobrado),
-      color: GREEN,
-      sub: facturado > 0 ? (cobrado / facturado * 100).toFixed(0) + "% del facturado" : "\u2014"
-    }),
+  elD("div", { style: { display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 20 } },
     elD(Metric, {
       label: "Por cobrar",
-      val: fmt(porCobrar),
-      color: AMBER,
+      val: fmt(porCobrarHist),
+      color: porCobrarHist > 0.01 ? GREEN : SLATE,
       sub: "Facturas emitidas sin pagar"
     }),
     elD(Metric, {
       label: "Sin facturar",
       val: fmt(pSinFacturar),
       color: pSinFacturar > 0.01 ? AMBER : GREEN,
-      sub: "Contratos de proyectos activos"
+      sub: pSinFacturar > 0.01 ? "Contrato trabajado sin factura" : "Todo facturado"
+    }),
+    elD(Metric, {
+      label: "Por pagar",
+      val: fmt(comprometido),
+      color: comprometido > 0.01 ? RED : GREEN,
+      sub: comprometido > 0.01 ? "Deuda con proveedores" : "Sin deudas registradas"
+    }),
+    elD(Metric, {
+      label: "Salida mensual",
+      val: fmt(burn),
+      color: NAVY,
+      sub: "Recurrentes + gastos"
     })
   ),
 
-  elD(SecTitle, {
-    t: "Tasa mensual actual",
-    s: "Foto de hoy \u00B7 no depende del per\u00EDodo"
-  }),
-  elD("div", { style: { display: "flex", gap: 8, marginBottom: 10, flexWrap: "wrap" } },
-    elD(Metric, {
-      label: "MRR activo",
-      val: fmt(mrr),
-      color: MAGENTA,
-      sub: "ARR proyectado " + fmt(arr)
-    }),
-    elD(Metric, {
-      label: "Recurrentes comprometidos",
-      val: fmt(totalRec),
-      color: PURPLE,
-      sub: mrr > 0 ? (totalRec / mrr * 100).toFixed(0) + "% del MRR" : "Sin MRR activo"
-    }),
-    elD(Metric, {
-      label: "Gastos prom./mes",
-      val: fmt(gastosCorp),
-      color: RED,
-      sub: nMeses > 1 ? "Promedio de " + nMeses + " meses" : "Gastos del mes"
-    }),
-    elD(Metric, {
-      label: margen >= 0 ? "Margen mensual te\u00F3rico" : "Costo de sostener productos",
-      val: fmt(Math.abs(margen)),
-      color: margen >= 0 ? GREEN : AMBER,
-      sub: margen >= 0
-        ? "MRR \u2212 recurrentes \u2212 gastos prom."
-        : "Inversi\u00F3n mensual mientras no hay MRR"
+  alertas.length > 0 && elD("div", {
+    style: _objectSpread(_objectSpread({}, cs.card), {}, {
+      borderLeft: "3px solid " + RED, borderRadius: 0, marginBottom: 20
     })
-  ),
-  mrr > 0 && elD("div", { style: Object.assign({}, cs.card, { padding: "12px 14px", marginBottom: 20 }) },
+  },
     elD("div", {
-      style: { fontSize: 12, fontWeight: 600, color: NAVY, marginBottom: 8, fontFamily: "Poppins,sans-serif" }
-    }, "\u00BFA d\u00F3nde va tu MRR? \u00B7 base " + fmt(mrr) + (nMeses > 1 ? " \u00B7 gastos en promedio de " + nMeses + " meses" : "")),
-    elD("div", {
-      style: { display: "flex", height: 22, borderRadius: 6, overflow: "hidden", background: CLOUD }
-    }, [
-      { l: "Recurrentes", v: totalRec, c: PURPLE },
-      { l: "Gastos corp.", v: gastosCorp, c: RED },
-      { l: "Margen", v: Math.max(0, margen), c: GREEN }
-    ].map(function (seg, i) {
-      var pct = mrr > 0 ? seg.v / mrr * 100 : 0;
-      if (pct <= 0) return null;
+      style: { fontSize: 13, fontWeight: 600, color: RED, marginBottom: 8, fontFamily: "Poppins,sans-serif" }
+    }, "Requiere acción"),
+    alertas.map(function (a, i) {
       return elD("div", {
         key: i,
-        title: seg.l + ": " + fmt(seg.v),
         style: {
-          width: pct + "%", background: seg.c, display: "flex", alignItems: "center",
-          justifyContent: "center", color: "#fff", fontSize: 11, fontWeight: 600, whiteSpace: "nowrap"
+          fontSize: 13, padding: "5px 0", display: "flex",
+          justifyContent: "space-between", gap: 10,
+          borderBottom: i < alertas.length - 1 ? "0.5px solid " + CLOUD : "none"
         }
-      }, pct >= 8 ? pct.toFixed(0) + "%" : "");
-    })),
-    elD("div", {
-      style: { display: "flex", gap: 14, marginTop: 8, flexWrap: "wrap", fontSize: 11, color: SLATE }
-    }, [
-      { l: "Recurrentes", v: totalRec, c: PURPLE },
-      { l: "Gastos corp.", v: gastosCorp, c: RED },
-      { l: "Margen", v: margen, c: margen >= 0 ? GREEN : RED }
-    ].map(function (seg, i) {
-      return elD("span", { key: i, style: { display: "flex", alignItems: "center", gap: 5 } },
-        elD("span", { style: { width: 9, height: 9, borderRadius: 3, background: seg.c, display: "inline-block" } }),
-        seg.l + " " + fmt(seg.v)
+      },
+        elD("span", { style: { color: NAVY } }, a.msg),
+        elD("span", { style: { fontWeight: 600, color: a.color, whiteSpace: "nowrap" } }, fmt(a.monto))
       );
-    })),
-    margen < 0 && elD("div", {
-      style: { fontSize: 11, color: RED, marginTop: 6 }
-    }, "El costo recurrente supera al MRR de este mes.")
-  ),
-
-  proyActivos.length > 0 && elD(SecTitle, { t: "Proyectos activos", s: proyActivos.length + " proyecto" + (proyActivos.length > 1 ? "s" : "") + " \u00B7 ciclo completo \u00B7 no depende del per\u00EDodo" }),
-  proyActivos.length > 0 && elD("div", { style: { display: "flex", gap: 8, marginBottom: 20, flexWrap: "wrap" } },
-    elD(Metric, {
-      label: "Contratos",
-      val: fmt(pContrato),
-      color: NAVY,
-      sub: "Valor total contratado"
-    }),
-    elD(Metric, {
-      label: "Presupuesto",
-      val: fmt(pPresup),
-      color: RED,
-      sub: "Pagado " + fmt(pPagado)
-    }),
-    elD(Metric, {
-      label: "Ganancia est.",
-      val: fmt(pGananciaEst),
-      color: pGananciaEst >= 0 ? GREEN : RED,
-      sub: pPresup > 0 ? (pGananciaEst / pPresup * 100).toFixed(1) + "% sobre costo" : "\u2014"
-    }),
-    elD(Metric, {
-      label: "Ganancia en caja",
-      val: fmt(pGananciaCaja),
-      color: pGananciaCaja >= 0 ? GREEN : RED,
-      sub: "Cobrado \u2212 pagado"
     })
   ),
 
-  elD(SecTitle, { t: "Cartera", s: "Estado actual \u00B7 no depende del per\u00EDodo" }),
-  elD("div", { style: { display: "flex", gap: 8, marginBottom: "1.5rem", flexWrap: "wrap" } },
-    elD(Metric, {
-      label: "Clientes activos",
-      val: clientes.filter(function (c) { return c.estado === "Activo"; }).length,
-      color: NAVY
+  lineasProy.length > 0 && elD(SecTitle, {
+    t: "Cartera de proyectos",
+    s: proyActivos.length + " activo" + (proyActivos.length === 1 ? "" : "s") + " · resultado acumulado " + fmt(gananciaAcum)
+  }),
+  lineasProy.length > 0 && elD("div", {
+    style: _objectSpread(_objectSpread({}, cs.card), {}, { marginBottom: 20, padding: "6px 14px" })
+  },
+    lineasProy.slice(0, 8).map(function (L, i) {
+      var pct = maxGan > 0 ? Math.abs(L.ganancia) / maxGan * 100 : 0;
+      var pos = L.ganancia >= 0;
+      return elD("div", {
+        key: L.id,
+        onClick: function () { if (irA) irA("proyectos"); },
+        style: {
+          display: "flex", alignItems: "center", gap: 10, padding: "9px 0",
+          cursor: irA ? "pointer" : "default",
+          borderBottom: i < Math.min(8, lineasProy.length) - 1 ? "0.5px solid " + CLOUD : "none"
+        }
+      },
+        elD(Badge, { estado: L.estado }),
+        elD("div", { style: { flex: 1, minWidth: 0 } },
+          elD("div", {
+            style: { fontSize: 13, color: NAVY, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }
+          }, L.nombre),
+          elD("div", { style: { fontSize: 11, color: SLATE } }, L.cliente)
+        ),
+        elD("div", {
+          style: {
+            position: "relative", width: 150, height: 9, background: "#E8EAF0",
+            borderRadius: 5, flexShrink: 0
+          }
+        },
+          elD("div", { style: { position: "absolute", left: "50%", top: -3, bottom: -3, width: 1, background: "#C4C6D2" } }),
+          elD("div", {
+            style: {
+              position: "absolute", top: 0, height: 9, borderRadius: 5,
+              left: pos ? "50%" : (50 - pct / 2) + "%",
+              width: (pct / 2) + "%",
+              background: L.ganancia === 0 ? "#C4C6D2" : (pos ? FILL_OK : FILL_BAD)
+            }
+          })
+        ),
+        elD("div", {
+          style: {
+            width: 96, textAlign: "right", fontSize: 13, fontWeight: 600,
+            color: pos ? GREEN : RED, flexShrink: 0
+          }
+        }, (pos ? "+" : "−") + fmt(Math.abs(L.ganancia)))
+      );
     }),
-    elD(Metric, {
-      label: "Proyectos activos",
-      val: proyActivos.length,
-      color: PURPLE
-    }),
-    elD(Metric, {
-      label: "Productos activos",
-      val: (data.productos || []).filter(function (p) { return p.estado === "Activo"; }).length,
-      color: MAGENTA
-    })
+    lineasProy.length > 8 && elD("div", {
+      style: { fontSize: 11, color: SLATE, padding: "8px 0 4px" }
+    }, "+" + (lineasProy.length - 8) + " proyectos más en la sección Proyectos")
   ),
 
-  alertas.length > 0 && /*#__PURE__*/React.createElement("div", {
-    style: _objectSpread(_objectSpread({}, cs.card), {}, {
-      borderLeft: "3px solid ".concat(RED),
-      marginBottom: "1.5rem"
-    })
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 14,
-      fontWeight: 600,
-      color: RED,
-      marginBottom: 10,
-      fontFamily: "Poppins,sans-serif"
-    }
-  }, "Alertas pendientes"), alertas.map(function (a, i) {
-    return /*#__PURE__*/React.createElement("div", {
-      key: i,
-      style: {
-        fontSize: 13,
-        padding: "5px 0",
-        borderBottom: "0.5px solid ".concat(CLOUD),
-        display: "flex",
-        justifyContent: "space-between"
-      }
-    }, /*#__PURE__*/React.createElement("span", {
-      style: {
+  elD(SecTitle, { t: "Detalle", s: "Abre lo que necesites revisar" }),
+  elD("div", { style: { marginBottom: "1.5rem" } },
+
+    secHeader("periodo", "Resultado del período y facturación", rLabel),
+    acc.periodo && elD("div", { style: { padding: "4px 0 14px" } },
+
+      elD("div", {
+        style: { display: "flex", gap: 10, alignItems: "flex-end", flexWrap: "wrap", marginBottom: 12 }
+      },
+        elD("div", null,
+          elD("span", { style: cs.lbl }, "Período"),
+          elD("select", {
+            style: _objectSpread(_objectSpread({}, cs.inp), {}, { width: "auto", minWidth: 150, padding: "5px 8px", fontSize: 12 }),
+            value: preset,
+            onChange: function (e) {
+              var v = e.target.value;
+              if (v === "custom") { setCDesde(rDesde); setCHasta(rHasta); }
+              setPreset(v);
+            }
+          },
+            elD("option", { value: "mes" }, "Este mes"),
+            elD("option", { value: "3m" }, "Últimos 3 meses"),
+            elD("option", { value: "6m" }, "Últimos 6 meses"),
+            elD("option", { value: "12m" }, "Últimos 12 meses"),
+            elD("option", { value: "anio" }, "Este año"),
+            elD("option", { value: "todo" }, "Todo el historial"),
+            elD("option", { value: "custom" }, "Personalizado")
+          )
+        ),
+        elD("div", null,
+          elD("span", { style: cs.lbl }, "Desde"),
+          elD("input", {
+            type: "month",
+            style: _objectSpread(_objectSpread({}, cs.inp), {}, { width: "auto", padding: "5px 8px", fontSize: 12 }),
+            value: rDesde,
+            onChange: function (e) { setCDesde(e.target.value); setCHasta(rHasta); setPreset("custom"); }
+          })
+        ),
+        elD("div", null,
+          elD("span", { style: cs.lbl }, "Hasta"),
+          elD("input", {
+            type: "month",
+            style: _objectSpread(_objectSpread({}, cs.inp), {}, { width: "auto", padding: "5px 8px", fontSize: 12 }),
+            value: rHasta,
+            onChange: function (e) { setCHasta(e.target.value); setCDesde(rDesde); setPreset("custom"); }
+          })
+        ),
+        elD("div", { style: { fontSize: 11, color: SLATE, paddingBottom: 8 } },
+          rLabel + " · " + nMeses + (nMeses > 1 ? " meses" : " mes"))
+      ),
+
+      elD("div", { style: { display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 } },
+        elD(Metric, { label: "Cobrado", val: fmt(cobrado), color: GREEN, sub: nMeses > 1 ? pm(cobrado) : "Facturas pagadas" }),
+        elD(Metric, {
+          label: "Gastos", val: fmt(gastosPeriodo), color: RED,
+          sub: (nMeses > 1 ? pm(gastosPeriodo) : "Gastos del mes") + (gastosCorpPend > 0 ? " · " + fmt(gastosCorpPend) + " pendiente" : "")
+        }),
+        elD(Metric, {
+          label: "Recurrentes pagados", val: fmt(recPagadoPeriodo), color: PURPLE,
+          sub: (nMeses > 1 ? pm(recPagadoPeriodo) : "Pagos registrados") + (recPendPeriodo > 0 ? " · " + fmt(recPendPeriodo) + " pendiente" : "")
+        }),
+        elD(Metric, {
+          label: "Resultado", val: fmt(resultadoPeriodo),
+          color: resultadoPeriodo >= 0 ? GREEN : RED,
+          sub: (nMeses > 1 ? pm(resultadoPeriodo) + " · " : "") + "Cobrado − gastos − recurrentes"
+        })
+      ),
+
+      elD("div", { style: { display: "flex", gap: 8, flexWrap: "wrap" } },
+        elD(Metric, {
+          label: "Facturado", val: fmt(facturado), color: NAVY,
+          sub: "Histórico " + fmt(facturadoHist) + (montoBorradores > 0 ? " · excl. borradores" : "")
+        }),
+        elD(Metric, {
+          label: "Cobrado del facturado", val: fmt(cobrado), color: GREEN,
+          sub: facturado > 0 ? (cobrado / facturado * 100).toFixed(0) + "% del facturado" : "—"
+        }),
+        elD(Metric, { label: "Por cobrar", val: fmt(porCobrar), color: AMBER, sub: "En el período" })
+      )
+    ),
+
+    secHeader("tasa", "Tasa mensual recurrente", mrr > 0 ? "MRR " + fmt(mrr) : "Sin MRR activo"),
+    acc.tasa && elD("div", { style: { padding: "4px 0 14px" } },
+      elD("div", { style: { display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 } },
+        elD(Metric, { label: "MRR activo", val: fmt(mrr), color: MAGENTA, sub: "ARR proyectado " + fmt(arr) }),
+        elD(Metric, {
+          label: "Recurrentes comprometidos", val: fmt(totalRec), color: PURPLE,
+          sub: mrr > 0 ? (totalRec / mrr * 100).toFixed(0) + "% del MRR" : "Sin MRR activo"
+        }),
+        elD(Metric, {
+          label: "Gastos prom./mes", val: fmt(gastosCorp), color: RED,
+          sub: nMeses > 1 ? "Promedio de " + nMeses + " meses" : "Gastos del mes"
+        }),
+        elD(Metric, {
+          label: margen >= 0 ? "Margen mensual teórico" : "Costo de sostener productos",
+          val: fmt(Math.abs(margen)),
+          color: margen >= 0 ? GREEN : AMBER,
+          sub: margen >= 0 ? "MRR − recurrentes − gastos" : "Inversión mensual mientras no hay MRR"
+        })
+      ),
+      mrr > 0 && elD("div", null,
+        elD("div", {
+          style: { display: "flex", height: 20, borderRadius: 6, overflow: "hidden", background: CLOUD }
+        }, [
+          { l: "Recurrentes", v: totalRec, c: PURPLE },
+          { l: "Gastos corp.", v: gastosCorp, c: FILL_BAD },
+          { l: "Margen", v: Math.max(0, margen), c: FILL_OK }
+        ].map(function (sg, i) {
+          var pc = mrr > 0 ? sg.v / mrr * 100 : 0;
+          if (pc <= 0) return null;
+          return elD("div", {
+            key: i, title: sg.l + ": " + fmt(sg.v),
+            style: {
+              width: pc + "%", background: sg.c, display: "flex", alignItems: "center",
+              justifyContent: "center", color: "#fff", fontSize: 11, fontWeight: 600
+            }
+          }, pc >= 8 ? pc.toFixed(0) + "%" : "");
+        })),
+        elD("div", { style: { fontSize: 11, color: SLATE, marginTop: 6 } },
+          "Base " + fmt(mrr) + " · recurrentes " + fmt(totalRec) + " · gastos " + fmt(gastosCorp))
+      )
+    ),
+
+    secHeader("socios", "Distribución a socios", "30% operativo · 20% repago · 50% dividendos"),
+    acc.socios && elD("div", { style: { padding: "4px 0 14px" } },
+      elD("div", { style: { fontSize: 11, color: SLATE, marginBottom: 8 } },
+        "Sobre margen neto mensual de " + fmt(margen) +
+        (cajaTrasCompromisos < 0 ? " · revisa la autonomía antes de distribuir" : "")),
+      [["Capital Operativo", DIST.operativo, NAVY], ["Repago inversión", DIST.repago, PURPLE], ["Dividendos (socios)", DIST.dividendos, MAGENTA]].map(function (r) {
+        return elD("div", {
+          key: r[0],
+          style: {
+            display: "flex", justifyContent: "space-between", fontSize: 13,
+            padding: "5px 0", borderBottom: "0.5px solid " + CLOUD
+          }
+        },
+          elD("span", { style: { color: SLATE } }, r[0] + " (" + r[1] + "%)"),
+          elD("span", { style: { fontWeight: 600, color: r[2] } }, fmt(margen * (r[1] / 100)))
+        );
+      }),
+      elD("div", { style: { fontSize: 11, color: SLATE, margin: "10px 0 4px" } }, "Dividendo estimado por socio"),
+      SOCIOS.map(function (so) {
+        return elD("div", {
+          key: so.id,
+          style: {
+            display: "flex", justifyContent: "space-between", fontSize: 13,
+            padding: "5px 0", borderBottom: "0.5px solid " + CLOUD
+          }
+        },
+          elD("span", { style: { color: SLATE } }, so.nombre + " (" + so.pct + "%)"),
+          elD("span", { style: { fontWeight: 600, color: MAGENTA } },
+            fmt(margen * (DIST.dividendos / 100) * (so.pct / 100)))
+        );
+      })
+    ),
+
+    secHeader("cartera", "Cartera", (data.clientes || []).filter(function (c) { return c.estado === "Activo"; }).length + " clientes activos"),
+    acc.cartera && elD("div", { style: { padding: "4px 0 14px", display: "flex", gap: 8, flexWrap: "wrap" } },
+      elD(Metric, {
+        label: "Clientes activos",
+        val: (data.clientes || []).filter(function (c) { return c.estado === "Activo"; }).length,
         color: NAVY
-      }
-    }, a.msg), /*#__PURE__*/React.createElement("span", {
-      style: {
-        fontWeight: 600,
-        color: a.color
-      }
-    }, fmt(a.monto)));
-  })), /*#__PURE__*/React.createElement("div", {
-    style: {
-      display: "grid",
-      gridTemplateColumns: "1fr 1fr",
-      gap: 10
-    }
-  }, /*#__PURE__*/React.createElement("div", {
-    style: cs.card
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 13,
-      fontWeight: 600,
-      color: NAVY,
-      fontFamily: "Poppins,sans-serif",
-      marginBottom: 8
-    }
-  }, "Distribuci\xF3n mensual (sobre margen neto)"), [["Capital Operativo", DIST.operativo, NAVY], ["Repago inversión", DIST.repago, PURPLE], ["Dividendos (socios)", DIST.dividendos, MAGENTA]].map(function (_ref53) {
-    var _ref54 = _slicedToArray(_ref53, 3),
-      l = _ref54[0],
-      p = _ref54[1],
-      col = _ref54[2];
-    return /*#__PURE__*/React.createElement("div", {
-      key: l,
-      style: {
-        display: "flex",
-        justifyContent: "space-between",
-        fontSize: 13,
-        padding: "5px 0",
-        borderBottom: "0.5px solid ".concat(CLOUD)
-      }
-    }, /*#__PURE__*/React.createElement("span", {
-      style: {
-        color: SLATE
-      }
-    }, l, " (", p, "%)"), /*#__PURE__*/React.createElement("span", {
-      style: {
-        fontWeight: 600,
-        color: col
-      }
-    }, fmt(margen * p / 100)));
-  })), /*#__PURE__*/React.createElement("div", {
-    style: cs.card
-  }, /*#__PURE__*/React.createElement("div", {
-    style: {
-      fontSize: 13,
-      fontWeight: 600,
-      color: NAVY,
-      fontFamily: "Poppins,sans-serif",
-      marginBottom: 8
-    }
-  }, "Dividendos por socio (est./mes)"), SOCIOS.map(function (s) {
-    return /*#__PURE__*/React.createElement("div", {
-      key: s.id,
-      style: {
-        display: "flex",
-        justifyContent: "space-between",
-        fontSize: 13,
-        padding: "5px 0",
-        borderBottom: "0.5px solid ".concat(CLOUD)
-      }
-    }, /*#__PURE__*/React.createElement("span", {
-      style: {
-        color: SLATE
-      }
-    }, s.nombre, " (", s.pct, "%)"), /*#__PURE__*/React.createElement("span", {
-      style: {
-        fontWeight: 600,
+      }),
+      elD(Metric, { label: "Proyectos activos", val: proyActivos.length, color: PURPLE }),
+      elD(Metric, {
+        label: "Productos activos",
+        val: (data.productos || []).filter(function (p) { return p.estado === "Activo"; }).length,
         color: MAGENTA
-      }
-    }, fmt(margen * (DIST.dividendos / 100) * (s.pct / 100))));
-  }))));
+      }),
+      elD(Metric, {
+        label: "Contratos de proyectos", val: fmt(pContrato), color: NAVY,
+        sub: "Presupuesto " + fmt(pPresup)
+      })
+    )
+  ));
 }
 
 // ── APP ───────────────────────────────────────────────────
@@ -7284,7 +7509,7 @@ function App() {
       display: "flex"
     }
   }, /*#__PURE__*/React.createElement("link", {
-    href: "https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500&display=swap",
+    href: "https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=Fira+Code:wght@400;500&display=swap",
     rel: "stylesheet"
   }), /*#__PURE__*/React.createElement("div", {
     style: {
@@ -7330,10 +7555,11 @@ function App() {
       key: i,
       style: {
         padding: "14px 1rem 4px",
-        fontSize: 9,
-        fontWeight: 700,
-        color: "rgba(255,255,255,0.25)",
-        letterSpacing: "0.12em"
+        fontSize: 11,
+        fontWeight: 600,
+        color: "rgba(255,255,255,0.42)",
+        letterSpacing: "0.09em",
+        textTransform: "uppercase"
       }
     }, m.group) : /*#__PURE__*/React.createElement("button", {
       key: m.id,
@@ -7348,10 +7574,10 @@ function App() {
         padding: "9px 1rem",
         fontSize: 13,
         cursor: "pointer",
-        background: mod === m.id ? "".concat(MAGENTA, "22") : "transparent",
+        background: mod === m.id ? "rgba(255,255,255,0.07)" : "transparent",
         border: "none",
         borderLeft: mod === m.id ? "3px solid ".concat(MAGENTA) : "3px solid transparent",
-        color: mod === m.id ? "#fff" : "rgba(255,255,255,0.5)",
+        color: mod === m.id ? "#fff" : "rgba(255,255,255,0.60)",
         fontWeight: mod === m.id ? 600 : 400,
         fontFamily: "Inter,sans-serif",
         textAlign: "left"
@@ -7384,7 +7610,8 @@ function App() {
       } catch (_unused5) {}
     }
   }), mod === "dashboard" && /*#__PURE__*/React.createElement(ModDashboard, {
-    data: data
+    data: data,
+    irA: setMod
   }), mod === "clientes_master" && /*#__PURE__*/React.createElement(ModClientesMaster, {
     data: data,
     setData: setData
