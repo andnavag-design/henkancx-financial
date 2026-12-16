@@ -6905,7 +6905,14 @@ function ModDashboard(_ref52) {
   var _dsD = useState(function () { return mesActualKey(); }), cDesde = _dsD[0], setCDesde = _dsD[1];
   var _dsH = useState(function () { return mesActualKey(); }), cHasta = _dsH[0], setCHasta = _dsH[1];
   var mesesConGasto = mesesDisponibles(data.gastos || []);
-  var mesMin = mesesConGasto.length ? mesesConGasto[mesesConGasto.length - 1] : mesActualKey();
+  var mesesConFactura = (data.facturas || []).filter(function (f) { return f.emision; })
+    .map(function (f) { return String(f.emision).slice(0, 7); }).sort();
+  var mesMin = (function () {
+    var a = mesesConGasto.length ? mesesConGasto[mesesConGasto.length - 1] : null;
+    var b = mesesConFactura.length ? mesesConFactura[0] : null;
+    if (a && b) return a < b ? a : b;
+    return a || b || mesActualKey();
+  })();
   var mesMax = mesActualKey();
   var rango = (function () {
     var hoy = mesActualKey();
@@ -6938,8 +6945,9 @@ function ModDashboard(_ref52) {
   }, 0);
   var sinFecha = facturasVig.filter(function (f) { return !f.emision; });
   var facturasRango = facturasVig.filter(function (f) {
-    return f.emision ? enRango(String(f.emision).slice(0, 7), rDesde, rHasta) : true;
+    return f.emision ? enRango(String(f.emision).slice(0, 7), rDesde, rHasta) : false;
   });
+  var montoSinFecha = sinFecha.reduce(function (t, f) { return t + (f.monto || 0); }, 0);
   var facturado = facturasRango.reduce(function (s, f) {
     return s + (f.monto || 0);
   }, 0);
@@ -7086,6 +7094,14 @@ function ModDashboard(_ref52) {
     alertasExtra.push({
       msg: borradores.length + " factura" + (borradores.length > 1 ? "s" : "") + " en borrador \u2014 no suman al facturado",
       monto: montoBorradores,
+      color: SLATE
+    });
+  }
+  if (sinFecha.length > 0) {
+    alertasExtra.push({
+      msg: sinFecha.length + (sinFecha.length === 1 ? " factura sin fecha de emisi\u00F3n" : " facturas sin fecha de emisi\u00F3n") +
+        " \u2014 no entra" + (sinFecha.length === 1 ? "" : "n") + " en ning\u00FAn per\u00EDodo",
+      monto: montoSinFecha,
       color: SLATE
     });
   }
